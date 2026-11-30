@@ -1,0 +1,4 @@
+import Link from "next/link";
+import { services } from "@/lib/services";
+import { SiteFooter } from "@/components/site-footer";
+export default function ServicesPage(){return <main className="shell"><div className="page-title"><h1>Government services</h1><p>Browse the services included in the CivicLens prototype.</p></div><div className="grid">{services.map(s=><Link className="service" href={s.status==="Available now"?`/services/${s.slug}`:"/sources"} key={s.slug}><div className="service-icon">{s.icon}</div><strong>{s.title}</strong><small>{s.short}</small><div style={{marginTop:14}}><span className="pill">{s.status}</span></div></Link>)}</div><div className="notice">Only passport guidance is implemented with a curated knowledge snapshot. Other services will be enabled after their official requirements are reviewed.</div><SiteFooter/></main>}
