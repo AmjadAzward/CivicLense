@@ -9,7 +9,6 @@ import {
   FileText,
   Info,
   Landmark,
-  MessageCircle,
   Paperclip,
   Send,
   ShieldCheck,
@@ -71,22 +70,10 @@ function formatFileSize(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-function createGuidanceReply(question: string) {
-  const normalized = question.toLowerCase()
-
-  if (normalized.includes('passport')) {
-    return 'I can help you get oriented for a passport service. Is this a first application, a renewal, or a replacement? Once we know, we can outline what to look into and you can verify current requirements with the official department.'
-  }
-
-  if (normalized.includes('nic') || normalized.includes('identity')) {
-    return 'Let’s narrow down the right identity-card guidance. Is this a first-time application, a replacement, or a change to your details? You can then confirm the current requirements with the relevant official department.'
-  }
-
-  return 'I can help you break this into manageable steps. Which public service are you working on, and is this a new application, a renewal, or a replacement? Then you can check the latest details with the relevant official department.'
-}
-
 export function CivicLensAssistant() {
   const [draft, setDraft] = useState('')
+  const [language, setLanguage] = useState('English')
+  const [sending, setSending] = useState(false)
   const [documents, setDocuments] = useState<QueuedDocument[]>([])
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -100,16 +87,35 @@ export function CivicLensAssistant() {
   const [dragging, setDragging] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  function sendMessage(text = draft) {
+  async function sendMessage(text = draft) {
     const question = text.trim()
-    if (!question) return
+    if (!question || sending) return
 
-    setMessages((current) => [
-      ...current,
-      { id: crypto.randomUUID(), role: 'user', text: question, time: 'Just now' },
-      { id: crypto.randomUUID(), role: 'assistant', text: createGuidanceReply(question), time: 'Just now' },
-    ])
+    setMessages((current) => [...current, { id: crypto.randomUUID(), role: 'user', text: question, time: 'Just now' }])
     setDraft('')
+    setSending(true)
+    try {
+      const response = await fetch('/api/assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: question, language }),
+      })
+      const data = await response.json()
+      const reply = response.ok
+        ? data.answer || 'The assistant could not prepare an answer. Please try again.'
+        : data.error || 'The assistant returned an error. Please try again.'
+      setMessages((current) => [...current, { id: crypto.randomUUID(), role: 'assistant', text: reply, time: 'Just now' }])
+    } catch (error) {
+      console.error('Assistant request failed', error)
+      setMessages((current) => [...current, {
+        id: crypto.randomUUID(),
+        role: 'assistant',
+        text: 'Unable to connect to the assistant. Please try again.',
+        time: 'Just now',
+      }])
+    } finally {
+      setSending(false)
+    }
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -177,7 +183,8 @@ export function CivicLensAssistant() {
           <section className="assistant-chat-panel" aria-label="CivicLens guided conversation">
             <div className="assistant-chat-heading">
               <div className="assistant-chat-mark"><Sparkles size={17} /></div>
-              <div><strong>CivicLens guide</strong><span><span /> Ready to help you get organized</span></div>
+              <div><strong>CivicLens guide</strong><span><span /> {sending ? 'Preparing guidance…' : 'Ready to help you get organized'}</span></div>
+              <label className="assistant-language-control"><span>Language</span><select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label="Response language"><option>English</option><option>Sinhala</option><option>Tamil</option></select></label>
               <span className="assistant-demo-badge">PREVIEW</span>
             </div>
 
@@ -236,7 +243,7 @@ export function CivicLensAssistant() {
                   onKeyDown={handleComposerKeyDown}
                   rows={1}
                 />
-                <Button className="assistant-send-button" size="icon-lg" type="submit" disabled={!draft.trim()} aria-label="Send question"><Send data-icon="inline-start" /></Button>
+                <Button className="assistant-send-button" size="icon-lg" type="submit" disabled={!draft.trim() || sending} aria-label="Send question"><Send data-icon="inline-start" /></Button>
               </form>
               <p className="assistant-composer-hint">Enter to send · Shift + Enter for a new line</p>
             </div>
@@ -297,7 +304,7 @@ export function CivicLensAssistant() {
 
         <section className="assistant-quick-questions" aria-label="Suggested questions">
           <span>TRY ASKING</span>
-          {quickQuestions.map((question) => <button key={question} onClick={() => sendMessage(question)}>{question}<ArrowRight size={13} /></button>)}
+          {quickQuestions.map((question) => <button key={question} disabled={sending} onClick={() => sendMessage(question)}>{question}<ArrowRight size={13} /></button>)}
           {documents.length > 0 && <span className="assistant-document-count"><Check size={13} /> {documents.length} document{documents.length === 1 ? '' : 's'} in this session</span>}
         </section>
         <footer className="assistant-footer"><span>© 2026 CivicLens</span><span>Guidance preview · Not an official government service</span><Link href="/dashboard">Back to dashboard</Link></footer>

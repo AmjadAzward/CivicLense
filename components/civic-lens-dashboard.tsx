@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import {
   ArrowDown, ArrowRight, ArrowUpRight, BadgeCheck, Bell, BookOpenCheck,
@@ -24,36 +25,66 @@ const services: Service[] = [
 ]
 
 const starterPrompts = ['I need to renew my passport', 'How do I replace my NIC?', 'What do I need for a learner permit?']
+const languages = [
+  { label: 'English', value: 'English' },
+  { label: 'සිංහල', value: 'Sinhala' },
+  { label: 'தமிழ்', value: 'Tamil' },
+]
 
 export function CivicLensDashboard() {
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState('')
   const [language, setLanguage] = useState('English')
   const [showLanguage, setShowLanguage] = useState(false)
+  const [assistantBusy, setAssistantBusy] = useState(false)
   const [messages, setMessages] = useState<{ role: 'user' | 'assistant'; text: string }[]>([])
   const [activeNav, setActiveNav] = useState('Overview')
   const [menuOpen, setMenuOpen] = useState(false)
   const filteredServices = useMemo(() => services.filter((service) => `${service.name} ${service.category} ${service.description}`.toLowerCase().includes(search.toLowerCase())), [search])
 
-  function sendMessage(text = query) {
+  async function sendMessage(text = query) {
     const clean = text.trim()
-    if (!clean) return
-    setMessages((current) => [...current, { role: 'user', text: clean }, { role: 'assistant', text: `I can help you prepare for that. Let’s start with the right service and make a checklist tailored to your situation. Is this your first application, a renewal, or a replacement?` }])
+    if (!clean || assistantBusy) return
+    setMessages((current) => [...current, { role: 'user', text: clean }])
     setQuery('')
+    setAssistantBusy(true)
+    try {
+      const response = await fetch('/api/assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: clean, language }),
+      })
+      const data = await response.json()
+      if (!response.ok) {
+        setMessages((current) => [...current, { role: 'assistant', text: data.error || 'The assistant returned an error. Please try again.' }])
+        return
+      }
+      setMessages((current) => [...current, { role: 'assistant', text: data.answer || 'The assistant could not prepare an answer. Please try again.' }])
+    } catch (error) {
+      console.error('Assistant request failed', error)
+      setMessages((current) => [...current, { role: 'assistant', text: 'Unable to connect to the assistant. Please try again.' }])
+    } finally {
+      setAssistantBusy(false)
+    }
   }
 
   return (
     <div className="civic-app">
       <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
-        <a className="brand" href="/" aria-label="CivicLens home">
+        <Link className="brand" href="/" aria-label="CivicLens home">
           <span className="brand-mark"><Landmark size={20} strokeWidth={2.1} /></span>
           <span className="brand-name">civic<span>lens</span><small>YOUR GUIDE TO PUBLIC SERVICES</small></span>
-        </a>
+        </Link>
         <button className="mobile-close" aria-label="Close navigation" onClick={() => setMenuOpen(false)}><X size={18} /></button>
         <div className="workspace-label">WORKSPACE</div>
         <nav className="side-nav" aria-label="Main navigation">
-          <a className="nav-link nav-route" href="/dashboard"><span className="nav-symbol">⌂</span>Overview</a>
-          <a className="nav-link nav-route" href="/assistant"><span className="nav-symbol"><MessageCircle size={16} /></span>Ask CivicLens</a>
+          <Link className="nav-link nav-route" href="/dashboard"><span className="nav-symbol">⌂</span>Overview</Link>
+          <Link className="nav-link nav-route" href="/assistant"><span className="nav-symbol"><MessageCircle size={16} /></span>Ask CivicLens</Link>
+          <Link className="nav-link nav-route" href="/services"><span className="nav-symbol"><BookOpenCheck size={16} /></span>Service catalogue</Link>
+          <Link className="nav-link nav-route" href="/checklist"><span className="nav-symbol"><Check size={16} /></span>My checklist</Link>
+          <Link className="nav-link nav-route" href="/document-checker"><span className="nav-symbol"><Upload size={16} /></span>Document checker</Link>
+          <Link className="nav-link nav-route" href="/sources"><span className="nav-symbol"><BookOpenCheck size={16} /></span>Official sources</Link>
+          <Link className="nav-link nav-route" href="/auth"><span className="nav-symbol"><UserRound size={16} /></span>Account</Link>
           {['My applications', 'Saved services'].map((label) => (
             <button key={label} className={`nav-link ${activeNav === label ? 'nav-active' : ''}`} onClick={() => { setActiveNav(label); setMenuOpen(false) }}><span className="nav-symbol">{label === 'My applications' ? '▤' : '☆'}</span>{label}{label === 'My applications' && <span className="nav-count">2</span>}</button>
           ))}
@@ -73,7 +104,7 @@ export function CivicLensDashboard() {
           <button className="mobile-menu" aria-label="Open navigation" onClick={() => setMenuOpen(true)}><Menu size={21} /></button>
           <div className="breadcrumbs"><span>Workspace</span><span className="crumb-slash">/</span><strong>{activeNav}</strong></div>
           <div className="top-actions">
-            <div className="language-wrap"><button className="language-button" onClick={() => setShowLanguage(!showLanguage)} aria-expanded={showLanguage}><Globe2 size={16} /><span>{language}</span><ChevronDown size={14} /></button>{showLanguage && <div className="language-menu">{['English', 'සිංහල', 'தமிழ்'].map((item) => <button key={item} onClick={() => { setLanguage(item); setShowLanguage(false) }}><Languages size={15} />{item}{language === item && <Check size={14} />}</button>)}</div>}</div>
+            <div className="language-wrap"><button className="language-button" onClick={() => setShowLanguage(!showLanguage)} aria-expanded={showLanguage}><Globe2 size={16} /><span>{languages.find((item) => item.value === language)?.label}</span><ChevronDown size={14} /></button>{showLanguage && <div className="language-menu">{languages.map((item) => <button key={item.value} onClick={() => { setLanguage(item.value); setShowLanguage(false) }}><Languages size={15} />{item.label}{language === item.value && <Check size={14} />}</button>)}</div>}</div>
             <button className="icon-button notification-button" aria-label="Notifications"><Bell size={18} /><i /></button>
             <div className="top-avatar">AS</div>
           </div>
@@ -85,7 +116,7 @@ export function CivicLensDashboard() {
           <section className="hero-card" aria-labelledby="assistant-title">
             <div className="hero-decoration hero-decoration-one" /><div className="hero-decoration hero-decoration-two" />
             <div className="hero-copy"><div className="assistant-label"><span className="sparkle-chip"><Sparkles size={13} /></span> YOUR CIVIC ASSISTANT <span className="online-dot" /> READY TO HELP</div><h2 id="assistant-title">What can we help<br />you <em>figure out</em> today?</h2><p>Ask in your own words. We&apos;ll guide you through the next steps, one at a time.</p>
-              <div className="chat-composer"><textarea aria-label="Ask CivicLens a question" placeholder="e.g. I need to apply for my first passport..." value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.keyCode !== 229) { event.preventDefault(); sendMessage() } }} rows={1} /><div className="composer-bottom"><span className="composer-hint"><span>↵</span> Enter to send</span><div className="composer-actions"><button className="mic-button" aria-label="Voice input" title="Voice input"><Mic size={17} /></button><button className="send-button" onClick={() => sendMessage()} aria-label="Send message"><Send size={16} /><span>Ask CivicLens</span></button></div></div></div>
+              <div className="chat-composer"><textarea aria-label="Ask CivicLens a question" placeholder="e.g. I need to apply for my first passport..." value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.keyCode !== 229) { event.preventDefault(); sendMessage() } }} rows={1} /><div className="composer-bottom"><span className="composer-hint"><span>↵</span> {assistantBusy ? 'Getting guidance…' : 'Enter to send'}</span><div className="composer-actions"><button className="mic-button" aria-label="Voice input" title="Voice input"><Mic size={17} /></button><button className="send-button" disabled={assistantBusy || !query.trim()} onClick={() => sendMessage()} aria-label="Send message"><Send size={16} /><span>Ask CivicLens</span></button></div></div></div>
               <div className="prompt-chips">{starterPrompts.map((prompt) => <button key={prompt} onClick={() => sendMessage(prompt)}>{prompt}<ArrowUpRight size={13} /></button>)}</div>
             </div>
             <div className="hero-art" aria-hidden="true"><div className="orbit orbit-outer" /><div className="orbit orbit-inner" /><div className="art-glow" /><div className="art-building"><div className="building-roof" /><div className="building-top" /><div className="building-body"><span /><span /><span /><span /><span /><span /></div><div className="building-base" /></div><div className="art-spark art-spark-a"><Sparkles size={22} /></div><div className="art-spark art-spark-b"><Plus size={15} /></div><div className="art-pill pill-trusted"><ShieldCheck size={14} /> Here to guide you</div><div className="art-pill pill-steps"><span>01</span> A clearer next step</div></div>
