@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
+import Link from 'next/link'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 
@@ -57,6 +59,7 @@ export default function DocumentChecker() {
     <>
       <SiteHeader />
       <main className="shell">
+        <Link className="page-back-link" href="/checklist"><ArrowLeft size={15} /> Passport checklist</Link>
         <div className="page-title">
           <span className="pill">OPTIONAL PREPARATION TOOL</span>
           <h1>Review a sample document</h1>
@@ -75,7 +78,7 @@ export default function DocumentChecker() {
               {busy ? 'Reviewing document…' : 'Review document'}
             </button>
           </form>
-          {result && <section className="analysis-result" aria-labelledby="result-title" aria-live="polite"><h2 id="result-title">Review notes</h2><div>{result}</div><p>Check each item yourself and confirm requirements with the department.</p></section>}
+          {result && <section className="analysis-result" aria-labelledby="result-title" aria-live="polite"><h2 id="result-title">Review notes</h2><div>{result}</div><p>Check each item yourself and confirm requirements with the department.</p><Link className="source" href="/checklist">Return to your checklist <ArrowRight size={14} /></Link></section>}
           <div className="notice" role="note">Use a fabricated sample form. Do not upload a real passport, National Identity Card, birth certificate, or other sensitive personal document. When you request a review, the file is sent to the configured AI service for analysis and is not stored by CivicLens. The result is not official validation.</div>
         </section>
         <SiteFooter />

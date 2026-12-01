@@ -1,15 +1,18 @@
-# CivicLense — CivicLens Government Service Navigator
+# CivicLens — Government Service Navigator
 
 **Tagline:** Government services, made simple.
 
-CivicLens is a Sri Lankan government-service navigator prototype. It demonstrates:
-- A responsive Next.js citizen dashboard.
-- Passport service guide using a curated official-source knowledge snapshot.
-- Gemini-powered multilingual Q&A (English, Sinhala and Tamil).
-- Gemini PDF/image document review for visible blanks and unclear sections.
-- Interactive passport preparation checklist.
-- Official-source directory.
-- Optional Supabase authentication starter and PostgreSQL schema.
+CivicLens is a Sri Lankan public-service guide. It helps people understand a service, prepare documents, and confirm requirements with the responsible government department. The passport guide is the only step-by-step guide currently researched.
+
+## Citizen flow
+
+1. Browse the service catalogue and choose passport guidance.
+2. Review the general document list and conditional requirements.
+3. Track preparation in a checklist saved on the current device.
+4. Optionally review a fabricated sample form or ask the assistant a question.
+5. Confirm current instructions through official Department links.
+
+Other services are marked as official links only until their guides are researched.
 
 > This is a hackathon MVP starter, not a production government service. It does not submit applications, verify identity, authenticate documents, or guarantee that an application is complete.
 
@@ -51,7 +54,7 @@ Keep the key only in `.env.local`. Never put it in a client component, GitHub re
 3. Run `supabase/schema.sql` in Supabase SQL Editor.
 4. Visit `/auth` to test sign-up/sign-in.
 
-Supabase auth is a starter integration. Check email confirmation and redirect URL settings in Supabase. The current MVP checklist uses browser component state and is not yet persisted to Supabase.
+Supabase auth is a starter integration. Check email confirmation and redirect URL settings in Supabase. Checklist progress currently saves in local browser storage on this device; it is not yet persisted to Supabase.
 
 ## 5. Pages and API
 | Path | Purpose |
@@ -98,7 +101,7 @@ Passport requirements and application links are seeded from:
 - Official application forms: https://www.immigration.gov.lk/pages_e.php?id=24
 - General instructions: https://www.immigration.gov.lk/pages_e.php?id=7
 
-The passport requirements text in `lib/knowledge.ts` is a small manually curated prototype snapshot, not live retrieval. Before a real deployment, re-check it against the Department's current pages, record the verification date, and add retrieval/citations at paragraph level. Other service cards are placeholders until their procedures are researched and verified.
+The passport requirements text in `lib/knowledge.ts` is a small manually curated prototype snapshot, not live retrieval. Re-check it against the Department's current pages and record a verification date before relying on it. Other service cards are link-only until their procedures are researched and verified.
 
 ## 8. Safety, privacy and production gaps
 - Use fictional sample documents for demonstrations. Do not upload real NICs, passports, birth certificates or other sensitive data.
@@ -108,11 +111,8 @@ The passport requirements text in `lib/knowledge.ts` is a small manually curated
 - Before public launch add request rate limiting, abuse protection, file scanning, audit logging, consent and retention policy, privacy notice, stronger auth flows, monitoring, automated tests and a security review.
 - Add a verified retrieval pipeline (e.g. approved official documents indexed with source URL, publication/verification date and relevant excerpts) before broadening beyond passport guidance.
 
-## 9. Suggested three-person team split
-- **Member 1 – Frontend:** responsive UI, accessibility, page flow and user testing.
-- **Member 2 – Backend:** API validation, Supabase, persistence, security, deployment.
-- **Member 3 – AI:** Gemini prompts, multilingual quality, document tests, official source verification.
-- **All:** integration, test scenarios, rehearsal and 3-minute demo.
+## 9. Team handoff
+The green frontend flow is in place. See [docs/TEAM_PLAN.md](docs/TEAM_PLAN.md) for the database and source-verification tasks to take next.
 
 ## 10. 3-minute demo
 1. (0:00–0:25) Introduce the citizen problem and CivicLens.

@@ -11,47 +11,29 @@ import {
   Sparkles,
   UserRound,
 } from 'lucide-react'
+import { services as serviceCatalog } from '@/lib/services'
+import { CivicLensLogo } from '@/components/civic-lens-logo'
+import { SiteHeader } from '@/components/site-header'
 
-const services = [
-  {
-    icon: FileText,
-    href: '/services/passport',
-    category: 'IDENTITY & TRAVEL',
-    title: 'Passport services',
-    description: 'Understand the steps for a new passport or a renewal.',
-  },
-  {
-    icon: UserRound,
-    href: '/services/nic',
-    category: 'IDENTITY & TRAVEL',
-    title: 'National Identity Card',
-    description: 'Find guidance for first-time, replacement and update requests.',
-  },
-  {
-    icon: Landmark,
-    href: '/services/driving-licence',
-    category: 'TRANSPORT',
-    title: 'Driving licence',
-    description: 'Get a clearer picture of learner permits and renewals.',
-  },
-]
+const serviceIcons: Record<string, typeof FileText> = {
+  passport: FileText,
+  nic: UserRound,
+  'driving-licence': Landmark,
+  'birth-certificate': FileCheck2,
+}
+const services = serviceCatalog.map((service) => ({
+  href: `/services/${service.slug}`,
+  category: service.slug === 'driving-licence' ? 'TRANSPORT' : 'IDENTITY & TRAVEL',
+  icon: serviceIcons[service.slug] ?? FileText,
+  title: service.title,
+  description: service.short,
+  status: service.status,
+}))
 
 export function CivicLensLanding() {
   return (
     <main className="landing-page">
-      <header className="landing-header">
-        <Link className="landing-brand" href="/" aria-label="CivicLens home">
-          <span className="landing-brand-mark"><Landmark size={20} /></span>
-          <span>civic<span>lens</span><small>YOUR GUIDE TO PUBLIC SERVICES</small></span>
-        </Link>
-        <nav className="landing-nav" aria-label="Main navigation">
-          <Link href="/services">Services</Link>
-          <a href="#how-it-works">How it works</a>
-          <Link href="/assistant">Ask a question</Link>
-          <Link href="/dashboard">Workspace</Link>
-        </nav>
-        <Link className="landing-header-cta" href="/dashboard">Open workspace <ArrowUpRight size={16} /></Link>
-      </header>
+      <SiteHeader />
 
       <section className="landing-hero" aria-labelledby="landing-title">
         <div className="landing-hero-copy">
@@ -86,13 +68,14 @@ export function CivicLensLanding() {
       <section className="landing-services" id="services" aria-labelledby="landing-services-title">
         <div className="landing-section-heading"><div><div className="landing-eyebrow">A GOOD PLACE TO BEGIN</div><h2 id="landing-services-title">Guidance for life&apos;s paperwork.</h2></div><Link href="/services">Browse all services <ArrowRight size={15} /></Link></div>
         <div className="landing-service-grid">
-          {services.map(({ icon: Icon, href, category, title, description }) => (
+          {services.map(({ icon: Icon, href, category, title, description, status }) => (
             <Link className="landing-service-card" href={href} key={title}>
               <span className="landing-service-icon"><Icon size={19} /></span>
               <span className="landing-service-category">{category}</span>
+              <span className={`landing-service-status ${status === 'Available now' ? 'is-available' : ''}`}>{status === 'Available now' ? 'Guide available' : 'Official links only'}</span>
               <strong>{title}</strong>
               <span className="landing-service-description">{description}</span>
-              <span className="landing-service-link">Explore guidance <ArrowUpRight size={15} /></span>
+              <span className="landing-service-link">{status === 'Available now' ? 'Open guide' : 'View department'} <ArrowUpRight size={15} /></span>
             </Link>
           ))}
         </div>
@@ -112,7 +95,7 @@ export function CivicLensLanding() {
         <Link href="/services">Browse services <ArrowRight size={16} /></Link>
       </section>
 
-      <footer className="landing-footer"><Link className="landing-brand" href="/" aria-label="CivicLens home"><span className="landing-brand-mark"><Landmark size={17} /></span><span>civic<span>lens</span></span></Link><span>Built to make public services more human.</span><span>Always confirm current requirements with the official department.</span></footer>
+      <footer className="landing-footer"><CivicLensLogo className="landing-brand" /><span>Built to make public services more human.</span><span>Always confirm current requirements with the official department.</span></footer>
     </main>
   )
 }
