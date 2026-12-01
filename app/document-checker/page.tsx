@@ -1,21 +1,85 @@
-"use client";
-import { useState } from "react";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
-export default function DocumentChecker(){
- const [file,setFile]=useState<File|null>(null);const [result,setResult]=useState("");const [busy,setBusy]=useState(false);
- async function analyze(){
-  if(!file)return;setBusy(true);setResult("");
-  const body=new FormData();body.append("file",file);
-  try{const r=await fetch("/api/analyze",{method:"POST",body});const d=await r.json();setResult(d.analysis||d.error||"No analysis returned.");}
-  catch{setResult("Unable to analyze this file. Please try again.");}finally{setBusy(false);}
- }
- return <><SiteHeader/><main className="shell"><div className="page-title"><span className="pill">GEMINI VISION + DOCUMENT AI</span><h1>Smart document checker</h1><p>Upload a sample government form to identify visible blank fields, unclear text and possible inconsistencies.</p></div>
- <section className="panel" style={{maxWidth:820}}><h2>Upload your document</h2><p className="muted">Supported formats: PDF, JPG, PNG and WEBP. Maximum file size: 8 MB.</p>
- <label className="upload">Choose a document<input style={{display:"block",marginTop:12}} type="file" accept=".pdf,image/png,image/jpeg,image/webp" onChange={e=>{setFile(e.target.files?.[0]||null);setResult("");}}/></label>
- {file&&<p className="muted">Selected: {file.name} · {(file.size/1024/1024).toFixed(2)} MB</p>}
- <button className="primary" disabled={!file||busy} onClick={analyze}>{busy?"Analyzing document…":"Analyze with Gemini"}</button>
- {result&&<div style={{marginTop:20,background:"#f7f9fc",border:"1px solid #e6ebf2",borderRadius:12,padding:16}}><h3>Analysis result</h3><div style={{whiteSpace:"pre-wrap",fontSize:13,lineHeight:1.65}}>{result}</div></div>}
- <div className="notice">Privacy and safety: use fabricated sample forms for the hackathon. Do not upload real passports, NICs, birth certificates or other sensitive personal documents. This prototype does not store the uploaded file, but it is transmitted to the configured Gemini API for analysis. AI results are not official validation.</div>
- </section><SiteFooter/></main></>;
+'use client'
+
+import { useState, type FormEvent } from 'react'
+import { SiteFooter } from '@/components/site-footer'
+import { SiteHeader } from '@/components/site-header'
+
+const maxFileSize = 8 * 1024 * 1024
+const supportedTypes = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp']
+
+export default function DocumentChecker() {
+  const [file, setFile] = useState<File | null>(null)
+  const [result, setResult] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  function selectFile(selected: File | undefined) {
+    setError('')
+    setResult('')
+    if (!selected) {
+      setFile(null)
+      return
+    }
+    if (!supportedTypes.includes(selected.type)) {
+      setFile(null)
+      setError('Choose a PDF, PNG, JPG, or WEBP file.')
+      return
+    }
+    if (selected.size > maxFileSize) {
+      setFile(null)
+      setError('This file is larger than 8 MB. Choose a smaller file and try again.')
+      return
+    }
+    setFile(selected)
+  }
+
+  async function analyze(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!file || busy) return
+    setBusy(true)
+    setResult('')
+    setError('')
+    const body = new FormData()
+    body.append('file', file)
+    try {
+      const response = await fetch('/api/analyze', { method: 'POST', body })
+      const data = await response.json()
+      if (!response.ok) setError(data.error || 'We could not analyze this file. Please try again.')
+      else setResult(data.analysis || 'No readable content was identified.')
+    } catch {
+      setError('Unable to connect. Check your connection and try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      <SiteHeader />
+      <main className="shell">
+        <div className="page-title">
+          <span className="pill">OPTIONAL PREPARATION TOOL</span>
+          <h1>Review a sample document</h1>
+          <p>Get help spotting visible blank fields or unclear text before you prepare an application.</p>
+        </div>
+        <section className="panel document-checker-panel" aria-labelledby="upload-title">
+          <form onSubmit={analyze}>
+            <h2 id="upload-title">Choose a document</h2>
+            <p className="muted">PDF, PNG, JPG, or WEBP · up to 8 MB</p>
+            <label className="upload" htmlFor="document-file">Select a file from your device
+              <input id="document-file" style={{ display: 'block', marginTop: 12 }} type="file" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp" onChange={(event) => selectFile(event.target.files?.[0])} />
+            </label>
+            {file && <p className="selected-file">Selected: <strong>{file.name}</strong> · {(file.size / 1024 / 1024).toFixed(2)} MB</p>}
+            {error && <p className="form-error" role="alert">{error}</p>}
+            <button className="primary" type="submit" disabled={!file || busy} aria-busy={busy}>
+              {busy ? 'Reviewing document…' : 'Review document'}
+            </button>
+          </form>
+          {result && <section className="analysis-result" aria-labelledby="result-title" aria-live="polite"><h2 id="result-title">Review notes</h2><div>{result}</div><p>Check each item yourself and confirm requirements with the department.</p></section>}
+          <div className="notice" role="note">Use a fabricated sample form. Do not upload a real passport, National Identity Card, birth certificate, or other sensitive personal document. When you request a review, the file is sent to the configured AI service for analysis and is not stored by CivicLens. The result is not official validation.</div>
+        </section>
+        <SiteFooter />
+      </main>
+    </>
+  )
 }

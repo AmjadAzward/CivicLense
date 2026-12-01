@@ -15,6 +15,7 @@ import {
   Sparkles,
   Trash2,
   Upload,
+  UserRound,
   X,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -79,7 +80,7 @@ export function CivicLensAssistant() {
     {
       id: 'welcome',
       role: 'assistant',
-      text: 'Hello, Amaya. I can help you get oriented and prepare questions for the right public service. What are you trying to do today?',
+      text: 'Hello! I can help you get oriented and prepare questions for the right public service. What are you trying to do today?',
       time: 'Just now',
     },
   ])
@@ -201,7 +202,7 @@ export function CivicLensAssistant() {
                           <MessageGroup className="assistant-message-group">
                             <Message align={message.role === 'user' ? 'end' : 'start'} className={`assistant-message-row ${message.role}`}>
                               <MessageAvatar className="assistant-message-avatar">
-                                {message.role === 'assistant' ? <Sparkles size={15} /> : <span>AS</span>}
+                                {message.role === 'assistant' ? <Sparkles size={15} /> : <UserRound size={15} />}
                               </MessageAvatar>
                               <MessageContent className="assistant-message-content">
                                 <MessageHeader className="assistant-message-header">{message.role === 'assistant' ? 'CivicLens guide' : 'You'}</MessageHeader>
