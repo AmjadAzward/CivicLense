@@ -1,6 +1,6 @@
 # CivicLens — Government Service Navigator
 
-**Tagline:** Government services, made simple.
+**Tagline:** Your guide to public access.
 
 CivicLens is a Sri Lankan public-service guide. It helps people understand a service, prepare documents, and confirm requirements with the responsible government department. The passport guide is the only step-by-step guide currently researched.
 
@@ -59,8 +59,8 @@ Supabase auth is a starter integration. Check email confirmation and redirect UR
 ## 5. Pages and API
 | Path | Purpose |
 |---|---|
-| `/` | CivicLens landing page |
-| `/dashboard` | Citizen workspace and service search |
+| `/` | Public-service overview and search |
+| `/dashboard` | Redirects to the overview |
 | `/services` | Service catalogue |
 | `/services/passport` | Passport guide |
 | `/assistant` | Gemini Q&A |
@@ -72,15 +72,21 @@ Supabase auth is a starter integration. Check email confirmation and redirect UR
 | `/api/analyze` | Server-side Gemini document endpoint |
 
 ## 6. Project structure
+
+The `app` directory defines the Next.js routes. For example, `/assistant` is the assistant screen, while `app/api/assistant/route.ts` is its server endpoint. The matching `assistant` names are intentional: one is the page, the other is the API it calls.
+
+Supabase appears in two places for different responsibilities: `lib/supabase/` contains the browser and server connection helpers; the top-level `supabase/schema.sql` is the database schema to apply in Supabase. They are related, not duplicate copies.
+
 ```text
 CivicLens/
 ├── app/
-│   ├── api/assistant/route.ts
-│   ├── api/analyze/route.ts
+│   ├── api/
+│   │   ├── assistant/route.ts     # POST /api/assistant
+│   │   └── analyze/route.ts        # POST /api/analyze
 │   ├── assistant/page.tsx
 │   ├── auth/page.tsx
 │   ├── checklist/page.tsx
-│   ├── dashboard/page.tsx
+│   ├── dashboard/page.tsx         # Redirects to the overview
 │   ├── document-checker/page.tsx
 │   ├── services/[slug]/page.tsx
 │   ├── services/page.tsx
@@ -89,8 +95,18 @@ CivicLens/
 │   ├── layout.tsx
 │   └── page.tsx
 ├── components/
+│   ├── assistant/
+│   ├── branding/
+│   ├── layout/
+│   ├── overview/
+│   ├── providers/
+│   └── ui/
 ├── lib/
-├── supabase/schema.sql
+│   ├── supabase/client.ts         # Browser connection helper
+│   ├── supabase/server.ts         # Server connection helper
+│   ├── knowledge.ts
+│   └── services.ts
+├── supabase/schema.sql            # Database schema
 ├── .env.example
 └── README.md
 ```

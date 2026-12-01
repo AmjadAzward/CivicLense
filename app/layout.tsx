@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { CivicLanguageProvider } from '@/components/civic-language-provider'
+import { CivicLanguageProvider } from '@/components/providers/civic-language-provider'
 import './globals.css'
 
 export const metadata: Metadata = {

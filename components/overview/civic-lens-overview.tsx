@@ -3,8 +3,8 @@
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { services as serviceCatalog } from '@/lib/services'
-import { SiteHeader } from '@/components/site-header'
-import { useCivicLanguage } from '@/components/civic-language-provider'
+import { SiteHeader } from '@/components/layout/site-header'
+import { useCivicLanguage } from '@/components/providers/civic-language-provider'
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, BookOpenCheck, Check,
   CircleHelp, FileCheck2, FileText, Landmark,
@@ -22,7 +22,7 @@ const services = serviceCatalog.map((service, index) => ({
 }))
 
 const starterPrompts = ['I need to renew my passport', 'What if I do not have a previous passport?', 'Where can I confirm the requirements?']
-export function CivicLensDashboard() {
+export function CivicLensOverview() {
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState('')
   const { language } = useCivicLanguage()

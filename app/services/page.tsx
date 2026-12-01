@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight, CarFront, FileText, IdCard } from 'lucide-react'
-import { SiteFooter } from '@/components/site-footer'
-import { SiteHeader } from '@/components/site-header'
+import { SiteFooter } from '@/components/layout/site-footer'
+import { SiteHeader } from '@/components/layout/site-header'
 import { services } from '@/lib/services'
 
 const serviceIcons = [FileText, IdCard, CarFront, FileText]

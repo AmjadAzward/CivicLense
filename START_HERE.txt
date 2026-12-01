@@ -1,10 +1,10 @@
 CivicLens quick start
 
 1. Open this folder in VS Code.
-2. Run: npm install
+2. Run: corepack pnpm install
 3. Copy .env.example to .env.local
 4. Add GEMINI_API_KEY in .env.local
-5. Run: npm run dev
+5. Run: corepack pnpm dev
 6. Open http://localhost:3000
 
 Read README.md for complete setup and limitations.

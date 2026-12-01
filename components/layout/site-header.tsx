@@ -4,8 +4,8 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import { Check, ChevronDown, Globe2, Languages, Menu, X } from 'lucide-react'
-import { CivicLensLogo } from '@/components/civic-lens-logo'
-import { useCivicLanguage, type CivicLanguage } from '@/components/civic-language-provider'
+import { CivicLensLogo } from '@/components/branding/civic-lens-logo'
+import { useCivicLanguage, type CivicLanguage } from '@/components/providers/civic-language-provider'
 
 const links = [
   { href: '/', label: 'Overview' },

@@ -3,8 +3,8 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
-import { SiteFooter } from '@/components/site-footer'
-import { SiteHeader } from '@/components/site-header'
+import { SiteFooter } from '@/components/layout/site-footer'
+import { SiteHeader } from '@/components/layout/site-header'
 
 const maxFileSize = 8 * 1024 * 1024
 const supportedTypes = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp']

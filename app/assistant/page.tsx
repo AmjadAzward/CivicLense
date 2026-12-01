@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { CivicLensAssistant } from '@/components/civic-lens-assistant'
+import { CivicLensAssistant } from '@/components/assistant/civic-lens-assistant'
 
 export const metadata: Metadata = {
   title: 'Guided assistant | CivicLens',

@@ -1,5 +1,5 @@
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
+import { SiteFooter } from "@/components/layout/site-footer";
 const links=[
  {name:"Department of Immigration and Emigration – Passport information",url:"https://www.immigration.gov.lk/pages_e.php?id=8",desc:"Primary reference for the passport supporting-document list."},
  {name:"Department of Immigration and Emigration – Application forms",url:"https://www.immigration.gov.lk/pages_e.php?id=24",desc:"Official forms and application documents."},
