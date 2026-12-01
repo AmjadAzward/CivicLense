@@ -10,7 +10,7 @@
 - Configure Supabase and apply schema.sql.
 - Persist user checklist state.
 - Add rate limiting and upload abuse controls.
-- Deploy to Vercel and configure environment variables.
+- Deploy and configure environment variables.
 
 ## Member 3 – AI and verification
 - Verify the passport knowledge snapshot against live official pages.
