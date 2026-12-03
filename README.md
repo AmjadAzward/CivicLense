@@ -19,29 +19,28 @@ Other services are marked as official links only until their guides are research
 ## 1. Requirements
 - Node.js 20.9 or later
 - Node.js package manager via Corepack/pnpm
-- A Google Gemini API key (for live AI features)
 - Supabase project (required for accounts and citizen benefits)
-- Optional: Gemini API key (required for live AI and searchable knowledge publishing)
+- Optional: Gemini API key (required for live AI and publishing searchable knowledge)
 
 ## 2. Run locally
 1. Open the project folder in VS Code.
-3. Open Terminal → New Terminal.
-4. Run:
+2. Open Terminal → New Terminal.
+3. Install dependencies:
    ```bash
    corepack pnpm install
    ```
-5. Copy `.env.example` to `.env.local`.
-6. Add your Supabase URL and publishable key to `.env.local`:
+4. Copy `.env.example` to `.env.local`.
+5. Add your Supabase Project URL and publishable key to `.env.local`:
    ```env
    NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
    NEXT_PUBLIC_SUPABASE_ANON_KEY=your_publishable_key
    ```
-7. Add your Gemini key when available:
+6. When ready, add a Gemini key (otherwise leave `GEMINI_API_KEY` blank):
    ```env
    GEMINI_API_KEY=your_key_here
    GEMINI_MODEL=gemini-2.5-flash
    ```
-8. Start:
+7. Start the app:
    ```bash
    corepack pnpm dev
    ```
@@ -54,15 +53,15 @@ Get a key from Google AI Studio: https://aistudio.google.com/app/apikey
 
 Keep the key only in `.env.local`. Never put it in a client component, GitHub repository, screenshot, or public frontend variable. Restart `corepack pnpm dev` after changing environment variables.
 
-## 4. Optional Supabase setup
+## 4. Supabase setup
 1. Create a Supabase project: https://supabase.com/
-2. Copy Project URL and anon/public key into `.env.local`.
+2. Copy the Project URL and publishable key into `.env.local`.
 3. Run `supabase/schema.sql` in Supabase SQL Editor.
 4. Run `supabase/rag.sql` once to add semantic search.
 5. Assign the trusted staff account its `admin` role using the SQL instructions at the bottom of `supabase/schema.sql`.
 6. Visit `/` to choose an access path, `/auth` for citizen sign-in, or `/staff` for staff access.
 
-Supabase auth is a starter integration. Add `http://localhost:3000/**` to the Supabase Auth redirect URL allowlist. See [docs/SUPABASE_HANDOFF.md](docs/SUPABASE_HANDOFF.md) for the table map, role setup, and privacy notes.
+Supabase auth is a starter integration. Add `http://localhost:3000/**` to the Supabase Auth redirect URL allowlist. Never add a Supabase secret/service-role key to `.env.local` or browser code. See [docs/SUPABASE_HANDOFF.md](docs/SUPABASE_HANDOFF.md) for the table map, role setup, and privacy notes.
 
 ## 5. Pages and API
 | Path | Purpose |
@@ -81,6 +80,12 @@ Supabase auth is a starter integration. Add `http://localhost:3000/**` to the Su
 | `/auth` | Supabase citizen/staff sign-in and account creation |
 | `/api/assistant` | Server-side Gemini text endpoint |
 | `/api/analyze` | Server-side Gemini document endpoint |
+
+## Project documents
+
+- [`START_HERE.txt`](START_HERE.txt) — short local setup steps.
+- [`docs/SUPABASE_HANDOFF.md`](docs/SUPABASE_HANDOFF.md) — database tables, roles, and integration notes.
+- [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md) — manual checks to complete before a demo or release.
 
 ## 6. Project structure
 
@@ -109,7 +114,6 @@ CivicLens/
 │   ├── auth/                       # Citizen access gate
 │   ├── branding/
 │   ├── layout/
-│   ├── overview/
 │   ├── providers/
 │   └── ui/
 ├── lib/
@@ -119,6 +123,10 @@ CivicLens/
 │   └── services.ts
 ├── supabase/schema.sql            # Database schema and row-level security
 ├── supabase/rag.sql               # Semantic-search function
+├── docs/
+│   ├── SUPABASE_HANDOFF.md
+│   └── TEST_PLAN.md
+├── START_HERE.txt
 ├── .env.example
 └── README.md
 ```
@@ -133,18 +141,18 @@ The passport requirements text in `lib/knowledge.ts` is a small manually curated
 
 ## 8. Safety, privacy and production gaps
 - Use fictional sample documents for demonstrations. Do not upload real NICs, passports, birth certificates or other sensitive data.
-- The document endpoint sends the selected file to Gemini for analysis. The app code does not persist the file, but upstream provider processing is subject to Google's terms and settings.
+- The document endpoint sends the selected file to Gemini for analysis. CivicLens does not store the file itself; signed-in users' analysis text and filename are saved to private account history. Upstream provider processing is subject to Google's terms and settings.
 - The assistant must not invent fees, deadlines, office hours, appointments, eligibility rules or legal advice.
 - Document analysis is preliminary; it does not authenticate a document or determine government acceptance.
 - Before public launch add request rate limiting, abuse protection, file scanning, audit logging, consent and retention policy, privacy notice, stronger auth flows, monitoring, automated tests and a security review.
-- Add a verified retrieval pipeline (e.g. approved official documents indexed with source URL, publication/verification date and relevant excerpts) before broadening beyond passport guidance.
+- Populate the knowledge library with human-verified official content and recorded verification dates before relying on semantic retrieval or broadening beyond passport guidance.
 
 ## 9. Team handoff
-The green frontend flow is in place. See [docs/TEAM_PLAN.md](docs/TEAM_PLAN.md) for the database and source-verification tasks to take next.
+Before release, validate account privacy and role permissions, verify official passport content, review multilingual AI responses, and complete the manual checks in [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
 
 ## 10. 3-minute demo
 1. (0:00–0:25) Introduce the citizen problem and CivicLens.
-2. (0:25–1:05) Ask the assistant about passport renewal in Sinhala or English.
+2. (0:25–1:05) Choose the citizen path, sign in, then ask the assistant about passport renewal in Sinhala or English.
 3. (1:05–1:35) Open passport guide and checklist; tick prepared documents.
 4. (1:35–2:20) Upload a fabricated sample form and show Gemini's blank-field review.
 5. (2:20–3:00) Open official source links; explain how verified-source retrieval and saved checklists can expand the platform.
