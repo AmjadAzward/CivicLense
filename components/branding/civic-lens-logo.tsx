@@ -22,7 +22,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import logo from '@/app/logo.png'
+import logo from '@/app/logo.svg'
 
 type CivicLensLogoProps = {
   className: string
