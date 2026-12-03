@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Pencil, Plus, Save, Trash2, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
-type SourceRow = { id: string; service_slug: string; title: string; url: string; source_type: 'official_page' | 'official_pdf' | 'law' | 'other'; section_reference: string | null; publication_date: string | null; verified_at: string | null; verification_note: string | null; is_active: boolean }
+export type SourceRow = { id: string; service_slug: string; title: string; url: string; source_type: 'official_page' | 'official_pdf' | 'law' | 'other'; section_reference: string | null; publication_date: string | null; verified_at: string | null; verification_note: string | null; is_active: boolean }
 type Option = { slug: string; title: string }
 const empty = { service_slug: '', title: '', url: '', source_type: 'official_page' as SourceRow['source_type'], section_reference: '', publication_date: '', verified_at: '', verification_note: '', is_active: true }
 

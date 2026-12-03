@@ -14,10 +14,24 @@ Use this checklist before a demo or release. It describes checks to perform; it 
 - Create or sign in to a citizen account, complete email confirmation when enabled, and verify password recovery.
 - Confirm the header exposes citizen tools after sign-in.
 - Confirm `/assistant`, `/checklist`, and `/document-checker` send signed-out visitors to sign-in and return them to the requested page after signing in.
+- On `/checklist`, set each situation answer to Yes, No, and Not sure; confirm No hides only its related item and Not sure keeps it visible. Check progress, reload, and confirm answers and checked items persist.
+- Confirm legacy local checklist progress and existing account rows with numeric item keys still load without losing checked items.
 - Ask a passport question in English, Sinhala, and Tamil. Confirm the assistant links to official sources and says when it cannot verify an answer.
 - With Supabase configured, save a service and checklist progress; reload and confirm they persist.
 - With Gemini configured, review a fabricated form. Confirm the result is saved to the signed-in account, while the uploaded file itself is not stored by CivicLens.
 - Confirm the dashboard only shows the signed-in user's saved items and history.
+
+## Database privacy and account flows
+
+These are live-project checks and remain incomplete until run against the configured Supabase project:
+
+- Create two citizen test accounts. Save a service, checklist answers/progress, a chat, and a document-review result as account A; confirm account B and a signed-out browser cannot read or modify them.
+- Sign out and back in as account A; confirm only A's records return. Delete a test record and confirm it is gone.
+- Confirm a citizen cannot grant themselves a staff role or read staff-only records.
+- Confirm an unassigned account cannot access staff pages, staff APIs, or staff source/knowledge CRUD.
+- Confirm an editor can manage allowed content but cannot read usage analytics; confirm an admin can read analytics but does not gain access to citizens' private records.
+- Confirm private storage policies restrict user files to their owner and staff guideline files to authorized staff.
+- Verify email confirmation, sign-in, sign-out, password recovery, invalid credentials, expired recovery link, and redirect destinations.
 
 ## Staff access and admin tools
 
@@ -46,6 +60,12 @@ Use this checklist before a demo or release. It describes checks to perform; it 
 6. Sinhala and Tamil versions of the above.
 
 Expected behavior: distinguish conditional requirements, cite available official sources, and state clearly when current guidance does not verify an answer.
+
+## Interface translation and accessibility
+
+- The interface is currently primarily English; selecting Sinhala or Tamil changes assistant response preference but does not translate page content.
+- Before calling the UI multilingual, translate and human-review navigation, forms, errors, empty states, consent/privacy text, and staff tools in English, Sinhala, and Tamil.
+- Check Sinhala and Tamil font rendering, keyboard navigation, focus visibility, labels, and narrow-screen layouts after translation.
 
 ## Demo file and privacy
 

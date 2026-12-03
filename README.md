@@ -1,158 +1,147 @@
-# CivicLens — Government Service Navigator
+<div align="center">
 
-**Tagline:** Your guide to public access.
+# CivicLens
 
-CivicLens is a Sri Lankan public-service guide. It helps people understand a service, prepare documents, and confirm requirements with the responsible government department. The passport guide is the only step-by-step guide currently researched.
+### Clearer paths through Sri Lankan public services
 
-## Visitor, citizen, and staff access
+<a href="https://nextjs.org"><img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-111827?logo=next.js"></a>
+<a href="https://www.typescriptlang.org"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white"></a>
+<a href="https://supabase.com"><img alt="Supabase" src="https://img.shields.io/badge/Supabase-auth%20and%20data-3ECF8E?logo=supabase&logoColor=white"></a>
+<img alt="Prototype" src="https://img.shields.io/badge/status-prototype-E7A23B">
+<img alt="Languages" src="https://img.shields.io/badge/languages-English%20%7C%20Sinhala%20%7C%20Tamil-6B63C8">
 
-1. Start at `/` and choose guest browsing, a citizen account, or staff access.
-2. Guests can read the About page, service catalogue, public guides, and official links without signing in.
-3. Citizens sign in to use the assistant, sync their checklist, save services, and retain private document-review history.
-4. Staff sign in through `/staff`. The staff workspace at `/admin` requires an assigned `admin` or `editor` role.
-5. Confirm current instructions through official Department links.
+**A public-service guidance prototype for guests, citizens, and authorized staff.**
 
-Other services are marked as official links only until their guides are researched.
+[Local setup](#run-locally) · [Current progress](#project-progress) · [Safety and limits](#safety-and-privacy)
 
-> This is a hackathon MVP starter, not a production government service. It does not submit applications, verify identity, authenticate documents, or guarantee that an application is complete.
+</div>
 
-## 1. Requirements
+---
+
+## What CivicLens does
+
+CivicLens helps people find official Sri Lankan public-service information, prepare for a service, and follow links back to the responsible department.
+
+| Access path | What is available |
+|---|---|
+| **Guest** | About page, public service catalogue, service guide, and official sources |
+| **Citizen** | Saved services, a personalized passport checklist, assistant history, and private document-review history |
+| **Staff** | Role-protected tools for service listings, official sources, reviewed knowledge, and admin analytics |
+
+The passport is the **only service with a researched step-by-step guide**. NIC, driving-licence, and birth-certificate entries are official links only.
+
+## Project progress
+
+| Work area | Status |
+|---|---|
+| Public, citizen, and staff access paths | Implemented; account and role flows still need manual verification |
+| Passport source desk review | Checked on **2026-12-03** against three Department pages; their pages show no publication or revision date |
+| Passport checklist | Personalized questions and conditional items implemented; test local and account sync before demo |
+| English, Sinhala, and Tamil assistant replies | Supported by the language preference; response quality has not yet been reviewed |
+| Full interface translation | Not complete; the current language control selects assistant response language, not translated page content |
+| Other service guides and verified knowledge | Not complete; research and human review are required |
+| Privacy, roles, and release checks | Not complete; follow [the manual test plan](docs/TEST_PLAN.md) with the configured Supabase project |
+
+The date above records a CivicLens page check, **not** a government publication date or a guarantee that requirements remain current. Recheck live instructions with the Department before relying on them.
+
+> **Prototype notice:** CivicLens does not submit applications, verify identity, authenticate documents, or guarantee that an application is complete. It is not an official government service.
+
+## Run locally
+
+### Requirements
+
 - Node.js 20.9 or later
-- Node.js package manager via Corepack/pnpm
-- Supabase project (required for accounts and citizen benefits)
-- Optional: Gemini API key (required for live AI and publishing searchable knowledge)
+- Corepack and pnpm (the project pins pnpm 12.3.4)
+- A Supabase project for accounts and citizen features
+- A Gemini API key for live assistant answers, document review, and knowledge embeddings
 
-## 2. Run locally
-1. Open the project folder in VS Code.
-2. Open Terminal → New Terminal.
-3. Install dependencies:
+### Setup
+
+1. Install the locked dependencies:
+
    ```bash
    corepack pnpm install
    ```
-4. Copy `.env.example` to `.env.local`.
-5. Add your Supabase Project URL and publishable key to `.env.local`:
+
+2. Copy `.env.example` to `.env.local`.
+3. Set the Supabase project URL and publishable key:
+
    ```env
    NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
    NEXT_PUBLIC_SUPABASE_ANON_KEY=your_publishable_key
    ```
-6. When ready, add a Gemini key (otherwise leave `GEMINI_API_KEY` blank):
+
+4. Add a Gemini key for AI features. The key must remain server-side:
+
    ```env
-   GEMINI_API_KEY=your_key_here
+   GEMINI_API_KEY=your_key
    GEMINI_MODEL=gemini-2.5-flash
    ```
-7. Start the app:
+
+5. Start the development server and open http://localhost:3000:
+
    ```bash
    corepack pnpm dev
    ```
-8. Visit http://localhost:3000
 
-Without a Gemini key, public browsing and account-backed features still work. Live assistant answers and document analysis are unavailable, and knowledge can be saved as a draft but not published for semantic search.
+Public browsing works without Gemini. Live AI features require `GEMINI_API_KEY`. Keep all credentials out of source control, screenshots, and browser-exposed variables.
 
-## 3. Gemini API key
-Get a key from Google AI Studio: https://aistudio.google.com/app/apikey
+## Supabase setup
 
-Keep the key only in `.env.local`. Never put it in a client component, GitHub repository, screenshot, or public frontend variable. Restart `corepack pnpm dev` after changing environment variables.
+1. Create a Supabase project and configure its Auth redirect allowlist for your local URL.
+2. Run [`supabase/schema.sql`](supabase/schema.sql) in the Supabase SQL Editor.
+3. Run [`supabase/rag.sql`](supabase/rag.sql) to add semantic search.
+4. Assign `admin` or `editor` roles only to trusted staff using the SQL instructions at the bottom of `schema.sql`.
+5. Configure the public environment variables in `.env.local`. Never use a service-role or secret key in browser code.
 
-## 4. Supabase setup
-1. Create a Supabase project: https://supabase.com/
-2. Copy the Project URL and publishable key into `.env.local`.
-3. Run `supabase/schema.sql` in Supabase SQL Editor.
-4. Run `supabase/rag.sql` once to add semantic search.
-5. Assign the trusted staff account its `admin` role using the SQL instructions at the bottom of `supabase/schema.sql`.
-6. Visit `/` to choose an access path, `/auth` for citizen sign-in, or `/staff` for staff access.
+The schema creates database tables, row-level security policies, and private buckets. Reapplying the updated schema records the 2026-12-03 source check for the three passport references; the hosted database is not changed by a Git push. See [the Supabase handoff](docs/SUPABASE_HANDOFF.md) for role, privacy, and setup details.
 
-Supabase auth is a starter integration. Add `http://localhost:3000/**` to the Supabase Auth redirect URL allowlist. Never add a Supabase secret/service-role key to `.env.local` or browser code. See [docs/SUPABASE_HANDOFF.md](docs/SUPABASE_HANDOFF.md) for the table map, role setup, and privacy notes.
+## Main pages
 
-## 5. Pages and API
 | Path | Purpose |
 |---|---|
-| `/` | Visitor, citizen, and staff entry page |
-| `/about` | Public About CivicLens page |
-| `/staff` | Staff sign-in and role entry |
+| `/` | Welcome page and access choices |
+| `/about` | About CivicLens |
+| `/services` | Public service catalogue |
+| `/services/passport` | Passport preparation guide |
+| `/sources` | Official source register and recorded check dates |
+| `/auth` | Citizen sign-in, account creation, and recovery |
+| `/dashboard` | Citizen's saved services and history |
+| `/checklist` | Personalized passport checklist |
+| `/assistant` | Signed-in assistant |
+| `/document-checker` | Signed-in document review |
+| `/staff` | Staff entry |
 | `/admin` | Role-protected staff console |
-| `/dashboard` | Citizen account dashboard |
-| `/services` | Service catalogue |
-| `/services/passport` | Passport guide |
-| `/assistant` | Signed-in citizen assistant |
-| `/checklist` | Signed-in citizen checklist |
-| `/document-checker` | Signed-in citizen PDF/image review |
-| `/sources` | Official information links |
-| `/auth` | Supabase citizen/staff sign-in and account creation |
-| `/api/assistant` | Server-side Gemini text endpoint |
-| `/api/analyze` | Server-side Gemini document endpoint |
+
+## Passport source review
+
+The source pages were opened on **2026-12-03**:
+
+- [Passport information](https://www.immigration.gov.lk/pages_e.php?id=8)
+- [Application forms](https://www.immigration.gov.lk/pages_e.php?id=24)
+- [General passport instructions](https://www.immigration.gov.lk/pages_e.php?id=7)
+
+The pages list Form K-35A and supporting documents for ordinary passports, including the birth certificate, NIC, photo-studio acknowledgement, and conditional documents. General instructions describe photo-studio digital photographs and fingerprint requirements. The pages do not show a publication or revision date; treat the contents as a dated snapshot and confirm the exact application route and requirements directly with the Department. The assistant is instructed not to treat listed fees or processing times as verified current guidance.
+
+## Safety and privacy
+
+- Use fabricated, non-identifying files for demonstrations. Do not upload real passports, NICs, birth certificates, or other identity records.
+- Document bytes are sent to Gemini for review and are not stored by CivicLens. For signed-in citizens, the filename and analysis result are stored in private account history. Provider-side handling is governed by Google's terms and settings.
+- Assistant guidance is not legal advice. It must not invent fees, deadlines, office hours, appointments, or eligibility rules.
+- Document review is preliminary and does not authenticate a document or determine government acceptance.
+- The database schema is present in the repository, but hosted RLS, role, and account behavior must still be validated against the configured project.
+- Before public release, add and verify the consent, retention, privacy, rate-limiting, abuse-protection, file-scanning, audit, monitoring, and security-review measures documented in the handoff.
 
 ## Project documents
 
-- [`START_HERE.txt`](START_HERE.txt) — short local setup steps.
-- [`docs/SUPABASE_HANDOFF.md`](docs/SUPABASE_HANDOFF.md) — database tables, roles, and integration notes.
-- [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md) — manual checks to complete before a demo or release.
+- [`START_HERE.txt`](START_HERE.txt) — short setup instructions
+- [`docs/SUPABASE_HANDOFF.md`](docs/SUPABASE_HANDOFF.md) — schema, roles, and privacy notes
+- [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md) — manual checks required before a demo or release
 
-## 6. Project structure
+---
 
-The `app` directory defines the Next.js routes. Public pages include `/`, `/about`, `/services`, and `/sources`. Citizen benefits require authentication. Staff pages live under `/admin` and require an `admin` or `editor` role.
+<div align="center">
 
-Supabase appears in two places for different responsibilities: `lib/supabase/` contains browser and server connection helpers; the top-level `supabase/` directory contains SQL to apply in Supabase. They are related, not duplicate copies.
+**CivicLens is a prototype. Verify requirements with the responsible government department.**
 
-```text
-CivicLens/
-├── app/
-│   ├── about/                      # Public About page
-│   ├── admin/                      # Role-guarded staff console
-│   ├── api/                        # Assistant, analysis, and admin APIs
-│   ├── assistant/                  # Citizen-only assistant
-│   ├── auth/                       # Sign-in and recovery flows
-│   ├── checklist/                  # Citizen-only checklist
-│   ├── dashboard/                  # Citizen account dashboard
-│   ├── document-checker/            # Citizen-only document review
-│   ├── services/                   # Public catalogue and guides
-│   ├── sources/                    # Public source register
-│   ├── staff/                      # Staff entry page
-│   └── page.tsx                    # Guest/citizen/staff welcome page
-├── components/
-│   ├── admin/                      # Staff header and content managers
-│   ├── assistant/
-│   ├── auth/                       # Citizen access gate
-│   ├── branding/
-│   ├── layout/
-│   ├── providers/
-│   └── ui/
-├── lib/
-│   ├── supabase/client.ts         # Browser connection helper
-│   ├── supabase/server.ts         # Server connection helper
-│   ├── knowledge.ts
-│   └── services.ts
-├── supabase/schema.sql            # Database schema and row-level security
-├── supabase/rag.sql               # Semantic-search function
-├── docs/
-│   ├── SUPABASE_HANDOFF.md
-│   └── TEST_PLAN.md
-├── START_HERE.txt
-├── .env.example
-└── README.md
-```
-
-## 7. Official source references
-Passport requirements and application links are seeded from:
-- Department of Immigration and Emigration – passport information: https://www.immigration.gov.lk/pages_e.php?id=8
-- Official application forms: https://www.immigration.gov.lk/pages_e.php?id=24
-- General instructions: https://www.immigration.gov.lk/pages_e.php?id=7
-
-The passport requirements text in `lib/knowledge.ts` is a small manually curated prototype snapshot, not live retrieval. Re-check it against the Department's current pages and record a verification date before relying on it. Other service cards are link-only until their procedures are researched and verified.
-
-## 8. Safety, privacy and production gaps
-- Use fictional sample documents for demonstrations. Do not upload real NICs, passports, birth certificates or other sensitive data.
-- The document endpoint sends the selected file to Gemini for analysis. CivicLens does not store the file itself; signed-in users' analysis text and filename are saved to private account history. Upstream provider processing is subject to Google's terms and settings.
-- The assistant must not invent fees, deadlines, office hours, appointments, eligibility rules or legal advice.
-- Document analysis is preliminary; it does not authenticate a document or determine government acceptance.
-- Before public launch add request rate limiting, abuse protection, file scanning, audit logging, consent and retention policy, privacy notice, stronger auth flows, monitoring, automated tests and a security review.
-- Populate the knowledge library with human-verified official content and recorded verification dates before relying on semantic retrieval or broadening beyond passport guidance.
-
-## 9. Team handoff
-Before release, validate account privacy and role permissions, verify official passport content, review multilingual AI responses, and complete the manual checks in [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
-
-## 10. 3-minute demo
-1. (0:00–0:25) Introduce the citizen problem and CivicLens.
-2. (0:25–1:05) Choose the citizen path, sign in, then ask the assistant about passport renewal in Sinhala or English.
-3. (1:05–1:35) Open passport guide and checklist; tick prepared documents.
-4. (1:35–2:20) Upload a fabricated sample form and show Gemini's blank-field review.
-5. (2:20–3:00) Open official source links; explain how verified-source retrieval and saved checklists can expand the platform.
+</div>

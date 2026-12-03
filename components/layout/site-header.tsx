@@ -21,7 +21,7 @@ const citizenLinks = [
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/auth', label: 'Account' },
 ]
-const languages: { label: CivicLanguage; value: CivicLanguage }[] = [
+const languages: { label: string; value: CivicLanguage }[] = [
   { label: 'English', value: 'English' },
   { label: 'සිංහල', value: 'Sinhala' },
   { label: 'தமிழ்', value: 'Tamil' },

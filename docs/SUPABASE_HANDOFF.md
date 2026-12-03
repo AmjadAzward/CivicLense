@@ -5,7 +5,7 @@
 ## Apply it
 
 1. Create a Supabase project and open **SQL Editor**.
-2. Run the full `supabase/schema.sql` file.
+2. Run the full `supabase/schema.sql` file. Re-running it also records the 2026-12-03 review date and notes for the three passport source links; it does not change the hosted project until executed in SQL Editor.
 3. Confirm the tables and private `civic-uploads` bucket exist.
 4. Run `supabase/rag.sql` in SQL Editor to add the published-document semantic search function.
 5. Put the project URL and anon/publishable key into `.env.local` as `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Never put the service-role/secret key in browser code. Add `GEMINI_API_KEY` to enable assistant and document review; optionally set `GEMINI_EMBEDDING_MODEL` (defaults to `gemini-embedding-001`). Restart the dev server after changing environment variables.
@@ -31,7 +31,7 @@ Public users can read visible services, active source links, and published knowl
 ## Integration notes for the UI/backend member
 
 - Use `services.slug` as the stable service key; initial seeded values include `passport`, `nic`, `driving-licence`, and `birth-certificate`.
-- The citizen checklist syncs progress to a `checklists` row for signed-in users. The current checklist is still fixed; a situation questionnaire and conditional task generation are future work.
+- The passport checklist stores situation answers in `checklists.answers` and checkbox states under stable task IDs in `checklists.item_states`. Explicit "No" answers hide relevant conditional tasks; "Not sure" keeps them visible. Older numeric task-state keys and the previous local boolean-array format are still read for continuity. This is a passport-only starter questionnaire, not an eligibility decision.
 - Assistant sessions and messages are saved only for signed-in users. Responses include official source links and save them in `chat_messages.sources`. Semantic search uses the `match_document_chunks` RPC only when published documents with 768-dimensional embeddings have been ingested; otherwise the assistant falls back to the local passport snapshot and official links.
 - The buckets are provisioned for a future storage workflow. The current document-review form sends file bytes to Gemini in memory and does not upload them to Supabase Storage. For signed-in accounts, it saves the analysis text and filename as private history. Do not use real identity documents in the prototype.
 - The knowledge index uses `extensions.vector(768)`. The staff text-entry API splits pasted text into chunks and, when Gemini is configured, generates matching embeddings for documents it publishes. It does not extract text from PDFs. Query embeddings use the same 768 output dimensions.
@@ -43,3 +43,5 @@ Public users can read visible services, active source links, and published knowl
 ## Current scope limits
 
 The repository contains the schema and access-control setup; hosted database changes are applied manually in the Supabase dashboard, so this workspace cannot independently confirm the live project state. The app now has citizen features, a role-guarded admin console for services/sources/knowledge text, and an admin-only usage view. Staff still need to verify live sources and decide which reviewed text to publish. Usage events are collected only for authenticated assistant questions, checklist starts/completions, and document reviews; other event types are reserved. If production use is planned, review the retention period and privacy approach for saved analysis and chat history first.
+
+The interface remains primarily English. The language preference currently selects the assistant response language and sets the document language metadata; it does not translate the rest of the pages. Complete and review Sinhala and Tamil interface translations before describing the product as fully multilingual.

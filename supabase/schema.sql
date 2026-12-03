@@ -358,6 +358,22 @@ insert into public.service_sources(service_slug,title,url,source_type) values
  ('driving-licence','Department of Motor Traffic','https://dmt.gov.lk/','official_page'),
  ('birth-certificate','Registrar General''s Department','https://www.rgd.gov.lk/','official_page')
 on conflict(service_slug,url) do nothing;
+update public.service_sources
+set verified_at = date '2026-12-03',
+    verification_note = case url
+      when 'https://www.immigration.gov.lk/pages_e.php?id=8'
+        then 'Ordinary-passport requirements page reviewed. The Department page shows no publication or revision date.'
+      when 'https://www.immigration.gov.lk/pages_e.php?id=24'
+        then 'Forms index reviewed; Form K-35A is listed. The Department page shows no publication or revision date.'
+      when 'https://www.immigration.gov.lk/pages_e.php?id=7'
+        then 'General passport instructions reviewed. The Department page shows no publication or revision date.'
+    end
+where service_slug = 'passport'
+  and url in (
+    'https://www.immigration.gov.lk/pages_e.php?id=8',
+    'https://www.immigration.gov.lk/pages_e.php?id=24',
+    'https://www.immigration.gov.lk/pages_e.php?id=7'
+  );
 
 -- Bootstrap the first admin after signup using the account UUID:
 -- insert into public.user_roles(user_id,role) values ('AUTH-USER-UUID','admin');
