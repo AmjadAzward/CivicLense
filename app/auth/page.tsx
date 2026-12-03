@@ -13,8 +13,11 @@ export default function AuthPage() {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const [signedInEmail, setSignedInEmail] = useState<string | null>(null)
+  const [returnPath, setReturnPath] = useState('/dashboard')
 
   useEffect(() => {
+    const requestedPath = new URLSearchParams(window.location.search).get('next')
+    if (requestedPath?.startsWith('/') && !requestedPath.startsWith('//')) setReturnPath(requestedPath)
     const supabase = createClient()
     if (!supabase) return
     void supabase.auth.getUser().then(({ data }) => setSignedInEmail(data.user?.email ?? null))
@@ -36,7 +39,7 @@ export default function AuthPage() {
     if (error) setMessage(error.message)
     else {
       setMessage('Signed in. Opening your dashboard…')
-      router.push('/dashboard')
+      router.push(returnPath)
       router.refresh()
     }
     setBusy(false)
@@ -53,7 +56,7 @@ export default function AuthPage() {
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { emailRedirectTo: window.location.origin + '/auth/callback' },
+      options: { emailRedirectTo: window.location.origin + '/auth/callback?next=' + encodeURIComponent(returnPath) },
     })
     if (error) {
       setMessage(error.message)
@@ -61,7 +64,7 @@ export default function AuthPage() {
       setMessage('This email already has an account. Sign in or request a password reset.')
     } else if (data.session) {
       setMessage('Account created. Opening your dashboard…')
-      router.push('/dashboard')
+      router.push(returnPath)
       router.refresh()
     } else {
       setMessage('Account created. Check your email and open the newest confirmation link.')

@@ -13,11 +13,12 @@ const schema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    const supabase = await createClient()
+    const { data: { user } } = supabase ? await supabase.auth.getUser() : { data: { user: null } }
+    if (!user) return NextResponse.json({ error: 'Sign in as a citizen to use the assistant.' }, { status: 401 })
     const parsed = schema.safeParse(await req.json())
     if (!parsed.success) return NextResponse.json({ error: 'Enter a question (up to 3,000 characters).' }, { status: 400 })
     const { message, language, sessionId } = parsed.data
-    const supabase = await createClient()
-    const { data: { user } } = supabase ? await supabase.auth.getUser() : { data: { user: null } }
     let permittedSession: string | null = null
     if (supabase && user && sessionId) {
       const { data } = await supabase.from('chat_sessions').select('id').eq('id', sessionId).eq('user_id', user.id).maybeSingle()
@@ -37,7 +38,7 @@ export async function POST(req: NextRequest) {
         const vector = embedded.embeddings?.[0]?.values
         if (vector?.length === 768) {
           const { data: chunks, error } = await supabase.rpc('match_document_chunks', {
-            query_embedding: `[${vector.join(',')}]`, match_count: 5, filter_service_slug: 'passport',
+            query_embedding: vector, match_count: 5, filter_service_slug: 'passport',
           })
           if (!error && chunks?.length) {
             retrievedContext = chunks.map((chunk: { title: string; content: string; source_url: string; verified_at: string | null; section_reference: string | null }) =>
@@ -69,6 +70,7 @@ export async function POST(req: NextRequest) {
       await supabase.from('chat_messages').insert({ session_id: permittedSession, role: 'assistant', content: answer, sources })
       await supabase.from('chat_sessions').update({ language, updated_at: new Date().toISOString() }).eq('id', permittedSession)
     }
+    if (supabase && user) await supabase.from('usage_events').insert({ event_name: 'assistant_question', service_slug: 'passport', language })
     return NextResponse.json({ answer, sources })
   } catch (error) {
     console.error('Assistant API error', error)

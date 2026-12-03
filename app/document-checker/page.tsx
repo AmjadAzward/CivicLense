@@ -5,11 +5,16 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { SiteHeader } from '@/components/layout/site-header'
+import { CitizenGate } from '@/components/auth/citizen-gate'
 
 const maxFileSize = 8 * 1024 * 1024
 const supportedTypes = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp']
 
 export default function DocumentChecker() {
+  return <CitizenGate><DocumentCheckerContent /></CitizenGate>
+}
+
+function DocumentCheckerContent() {
   const [file, setFile] = useState<File | null>(null)
   const [result, setResult] = useState('')
   const [error, setError] = useState('')

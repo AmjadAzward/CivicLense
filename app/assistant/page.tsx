@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { CivicLensAssistant } from '@/components/assistant/civic-lens-assistant'
+import { CitizenGate } from '@/components/auth/citizen-gate'
 
 export const metadata: Metadata = {
   title: 'Guided assistant | CivicLens',
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 }
 
 export default function AssistantPage() {
-  return <CivicLensAssistant />
+  return <CitizenGate><CivicLensAssistant /></CitizenGate>
 }

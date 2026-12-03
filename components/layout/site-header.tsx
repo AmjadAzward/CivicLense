@@ -2,19 +2,23 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Check, ChevronDown, Globe2, Languages, Menu, X } from 'lucide-react'
 import { CivicLensLogo } from '@/components/branding/civic-lens-logo'
 import { useCivicLanguage, type CivicLanguage } from '@/components/providers/civic-language-provider'
+import { createClient } from '@/lib/supabase/client'
 
-const links = [
-  { href: '/', label: 'Overview' },
+const publicLinks = [
+  { href: '/', label: 'Home' },
+  { href: '/about', label: 'About us' },
   { href: '/services', label: 'Services' },
+  { href: '/sources', label: 'Official sources' },
+]
+const citizenLinks = [
   { href: '/assistant', label: 'AI assistant' },
   { href: '/checklist', label: 'My checklist' },
-  { href: '/document-checker', label: 'Document checker' },
+  { href: '/document-checker', label: 'Document review' },
   { href: '/dashboard', label: 'Dashboard' },
-  { href: '/sources', label: 'Official sources' },
   { href: '/auth', label: 'Account' },
 ]
 const languages: { label: CivicLanguage; value: CivicLanguage }[] = [
@@ -27,7 +31,16 @@ export function SiteHeader() {
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
   const [languageOpen, setLanguageOpen] = useState(false)
+  const [signedIn, setSignedIn] = useState(false)
   const { language, setLanguage } = useCivicLanguage()
+  useEffect(() => {
+    const supabase = createClient()
+    if (!supabase) return
+    void supabase.auth.getUser().then(({ data }) => setSignedIn(Boolean(data.user)))
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => setSignedIn(Boolean(session?.user)))
+    return () => subscription.unsubscribe()
+  }, [])
+  const links = signedIn ? [...publicLinks, ...citizenLinks] : publicLinks
 
   return (
     <header className="service-topbar" onKeyDown={(event) => { if (event.key === 'Escape') { setMenuOpen(false); setLanguageOpen(false) } }}>
@@ -53,6 +66,7 @@ export function SiteHeader() {
             {label}
           </Link>
         ))}
+        {!signedIn && <Link className="public-signin-link" href="/auth" onClick={() => setMenuOpen(false)}>Sign in</Link>}
         <div className="service-nav-language language-wrap">
           <button className="language-button" type="button" onClick={() => setLanguageOpen((open) => !open)} aria-expanded={languageOpen} aria-controls="language-options" aria-haspopup="true" aria-label={`Assistant response language: ${languages.find((item) => item.value === language)?.label}`}>
             <Globe2 size={16} /><span>{languages.find((item) => item.value === language)?.label}</span><ChevronDown size={14} />

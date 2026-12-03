@@ -4,12 +4,12 @@
 
 CivicLens is a Sri Lankan public-service guide. It helps people understand a service, prepare documents, and confirm requirements with the responsible government department. The passport guide is the only step-by-step guide currently researched.
 
-## Citizen flow
+## Visitor, citizen, and staff access
 
-1. Browse the service catalogue and choose passport guidance.
-2. Review the general document list and conditional requirements.
-3. Track preparation in a checklist saved on the current device.
-4. Optionally review a fabricated sample form or ask the assistant a question.
+1. Start at `/` and choose guest browsing, a citizen account, or staff access.
+2. Guests can read the About page, service catalogue, public guides, and official links without signing in.
+3. Citizens sign in to use the assistant, sync their checklist, save services, and retain private document-review history.
+4. Staff sign in through `/staff`. The staff workspace at `/admin` requires an assigned `admin` or `editor` role.
 5. Confirm current instructions through official Department links.
 
 Other services are marked as official links only until their guides are researched.
@@ -20,7 +20,8 @@ Other services are marked as official links only until their guides are research
 - Node.js 20.9 or later
 - Node.js package manager via Corepack/pnpm
 - A Google Gemini API key (for live AI features)
-- Optional: Supabase project (for authentication and future persistent data)
+- Supabase project (required for accounts and citizen benefits)
+- Optional: Gemini API key (required for live AI and searchable knowledge publishing)
 
 ## 2. Run locally
 1. Open the project folder in VS Code.
@@ -30,18 +31,23 @@ Other services are marked as official links only until their guides are research
    corepack pnpm install
    ```
 5. Copy `.env.example` to `.env.local`.
-6. Add your Gemini key:
+6. Add your Supabase URL and publishable key to `.env.local`:
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_publishable_key
+   ```
+7. Add your Gemini key when available:
    ```env
    GEMINI_API_KEY=your_key_here
    GEMINI_MODEL=gemini-2.5-flash
    ```
-7. Start:
+8. Start:
    ```bash
    corepack pnpm dev
    ```
 8. Visit http://localhost:3000
 
-Without a Gemini key, the UI and static passport guide still work. The assistant returns a setup message and document analysis is disabled.
+Without a Gemini key, public browsing and account-backed features still work. Live assistant answers and document analysis are unavailable, and knowledge can be saved as a draft but not published for semantic search.
 
 ## 3. Gemini API key
 Get a key from Google AI Studio: https://aistudio.google.com/app/apikey
@@ -52,51 +58,55 @@ Keep the key only in `.env.local`. Never put it in a client component, GitHub re
 1. Create a Supabase project: https://supabase.com/
 2. Copy Project URL and anon/public key into `.env.local`.
 3. Run `supabase/schema.sql` in Supabase SQL Editor.
-4. If you want admin tools, sign up the intended administrator and follow the role bootstrap instructions at the bottom of `supabase/schema.sql`.
-5. Visit `/auth` to test sign-up/sign-in.
+4. Run `supabase/rag.sql` once to add semantic search.
+5. Assign the trusted staff account its `admin` role using the SQL instructions at the bottom of `supabase/schema.sql`.
+6. Visit `/` to choose an access path, `/auth` for citizen sign-in, or `/staff` for staff access.
 
-Supabase auth is a starter integration. Check email confirmation and redirect URL settings in Supabase. The schema includes tables and RLS for the planned database features, but the application interfaces are not connected to most of them yet. See [docs/SUPABASE_HANDOFF.md](docs/SUPABASE_HANDOFF.md) for the table map and integration notes. Checklist progress currently saves in local browser storage on this device until a frontend/backend integration connects it.
+Supabase auth is a starter integration. Add `http://localhost:3000/**` to the Supabase Auth redirect URL allowlist. See [docs/SUPABASE_HANDOFF.md](docs/SUPABASE_HANDOFF.md) for the table map, role setup, and privacy notes.
 
 ## 5. Pages and API
 | Path | Purpose |
 |---|---|
-| `/` | Public-service overview and search |
-| `/dashboard` | Redirects to the overview |
+| `/` | Visitor, citizen, and staff entry page |
+| `/about` | Public About CivicLens page |
+| `/staff` | Staff sign-in and role entry |
+| `/admin` | Role-protected staff console |
+| `/dashboard` | Citizen account dashboard |
 | `/services` | Service catalogue |
 | `/services/passport` | Passport guide |
-| `/assistant` | Gemini Q&A |
-| `/checklist` | Interactive checklist |
-| `/document-checker` | PDF/image analysis |
+| `/assistant` | Signed-in citizen assistant |
+| `/checklist` | Signed-in citizen checklist |
+| `/document-checker` | Signed-in citizen PDF/image review |
 | `/sources` | Official information links |
-| `/auth` | Optional Supabase auth |
+| `/auth` | Supabase citizen/staff sign-in and account creation |
 | `/api/assistant` | Server-side Gemini text endpoint |
 | `/api/analyze` | Server-side Gemini document endpoint |
 
 ## 6. Project structure
 
-The `app` directory defines the Next.js routes. For example, `/assistant` is the assistant screen, while `app/api/assistant/route.ts` is its server endpoint. The matching `assistant` names are intentional: one is the page, the other is the API it calls.
+The `app` directory defines the Next.js routes. Public pages include `/`, `/about`, `/services`, and `/sources`. Citizen benefits require authentication. Staff pages live under `/admin` and require an `admin` or `editor` role.
 
-Supabase appears in two places for different responsibilities: `lib/supabase/` contains the browser and server connection helpers; the top-level `supabase/schema.sql` is the database schema to apply in Supabase. They are related, not duplicate copies.
+Supabase appears in two places for different responsibilities: `lib/supabase/` contains browser and server connection helpers; the top-level `supabase/` directory contains SQL to apply in Supabase. They are related, not duplicate copies.
 
 ```text
 CivicLens/
 ├── app/
-│   ├── api/
-│   │   ├── assistant/route.ts     # POST /api/assistant
-│   │   └── analyze/route.ts        # POST /api/analyze
-│   ├── assistant/page.tsx
-│   ├── auth/page.tsx
-│   ├── checklist/page.tsx
-│   ├── dashboard/page.tsx         # Redirects to the overview
-│   ├── document-checker/page.tsx
-│   ├── services/[slug]/page.tsx
-│   ├── services/page.tsx
-│   ├── sources/page.tsx
-│   ├── globals.css
-│   ├── layout.tsx
-│   └── page.tsx
+│   ├── about/                      # Public About page
+│   ├── admin/                      # Role-guarded staff console
+│   ├── api/                        # Assistant, analysis, and admin APIs
+│   ├── assistant/                  # Citizen-only assistant
+│   ├── auth/                       # Sign-in and recovery flows
+│   ├── checklist/                  # Citizen-only checklist
+│   ├── dashboard/                  # Citizen account dashboard
+│   ├── document-checker/            # Citizen-only document review
+│   ├── services/                   # Public catalogue and guides
+│   ├── sources/                    # Public source register
+│   ├── staff/                      # Staff entry page
+│   └── page.tsx                    # Guest/citizen/staff welcome page
 ├── components/
+│   ├── admin/                      # Staff header and content managers
 │   ├── assistant/
+│   ├── auth/                       # Citizen access gate
 │   ├── branding/
 │   ├── layout/
 │   ├── overview/
@@ -107,7 +117,8 @@ CivicLens/
 │   ├── supabase/server.ts         # Server connection helper
 │   ├── knowledge.ts
 │   └── services.ts
-├── supabase/schema.sql            # Database schema
+├── supabase/schema.sql            # Database schema and row-level security
+├── supabase/rag.sql               # Semantic-search function
 ├── .env.example
 └── README.md
 ```

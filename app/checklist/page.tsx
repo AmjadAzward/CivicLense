@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ArrowLeft, ArrowRight, FileCheck2, MessageCircle, ShieldCheck } from 'lucide-react'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { SiteHeader } from '@/components/layout/site-header'
+import { CitizenGate } from '@/components/auth/citizen-gate'
 import { createClient } from '@/lib/supabase/client'
 
 const storageKey = 'civiclens.passport-checklist'
@@ -18,6 +19,10 @@ const items = [
 ]
 
 export default function ChecklistPage() {
+  return <CitizenGate><ChecklistContent /></CitizenGate>
+}
+
+function ChecklistContent() {
   const [checked, setChecked] = useState<boolean[]>(items.map(() => false))
   const [loaded, setLoaded] = useState(false)
   const [signedIn, setSignedIn] = useState(false)
@@ -63,12 +68,14 @@ export default function ChecklistPage() {
       if (!supabase) return
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) return
-      const { data: existing } = await supabase.from('checklists').select('id').eq('user_id', user.id).eq('service_slug', 'passport').neq('status', 'archived').order('updated_at', { ascending: false }).limit(1).maybeSingle()
+      const { data: existing } = await supabase.from('checklists').select('id,status').eq('user_id', user.id).eq('service_slug', 'passport').neq('status', 'archived').order('updated_at', { ascending: false }).limit(1).maybeSingle()
       const item_states = Object.fromEntries(checked.map((value, index) => [String(index), value]))
       const payload = { user_id: user.id, service_slug: 'passport', title: 'Passport preparation checklist', item_states, status: done === items.length ? 'completed' : 'active' }
       const result = existing
         ? await supabase.from('checklists').update(payload).eq('id', existing.id)
         : await supabase.from('checklists').insert(payload)
+      if (!result.error && !existing) await supabase.from('usage_events').insert({ event_name: 'checklist_created', service_slug: 'passport' })
+      if (!result.error && done === items.length && existing?.status !== 'completed') await supabase.from('usage_events').insert({ event_name: 'checklist_completed', service_slug: 'passport' })
       setNotice(result.error ? 'Saved on this device; cloud save is temporarily unavailable.' : 'Progress saved to your account.')
     }
     return () => window.clearTimeout(timer)

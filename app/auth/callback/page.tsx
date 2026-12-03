@@ -36,7 +36,9 @@ export default function AuthCallbackPage() {
         setMessage('This link may have expired. Request a fresh confirmation email or sign in.')
         return
       }
-      if (active) router.replace('/dashboard')
+      const requestedPath = new URLSearchParams(window.location.search).get('next')
+      const destination = requestedPath?.startsWith('/') && !requestedPath.startsWith('//') ? requestedPath : '/dashboard'
+      if (active) router.replace(destination)
     }
     void complete()
     return () => { active = false }
