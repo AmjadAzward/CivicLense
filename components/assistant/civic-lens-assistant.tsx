@@ -10,6 +10,8 @@ import { Bubble, BubbleContent } from '@/components/ui/bubble'
 import { Marker, MarkerContent } from '@/components/ui/marker'
 import { Message, MessageAvatar, MessageContent, MessageGroup, MessageHeader } from '@/components/ui/message'
 import { MessageScroller, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from '@/components/ui/message-scroller'
+import { LocalizedText } from '@/components/ui/localized-text'
+import { translate } from '@/lib/translations'
 import { createClient } from '@/lib/supabase/client'
 
 type ChatMessage = {
@@ -82,14 +84,14 @@ export function CivicLensAssistant() {
       })
       const data = await response.json()
       const reply = response.ok
-        ? data.answer || 'I could not prepare an answer. Please try again.'
-        : data.error || 'The assistant is unavailable. Please try again.'
+        ? data.answer || translate('I could not prepare an answer. Please try again.', language)
+        : data.error || translate('The assistant is unavailable. Please try again.', language)
       setMessages((current) => [...current, { id: crypto.randomUUID(), role: 'assistant', text: reply, sources: data.sources }])
     } catch {
       setMessages((current) => [...current, {
         id: crypto.randomUUID(),
         role: 'assistant',
-        text: 'Unable to connect. Check your connection and try again.',
+        text: translate('Unable to connect. Check your connection and try again.', language),
       }])
     } finally {
       setSending(false)
@@ -115,18 +117,18 @@ export function CivicLensAssistant() {
       <div className="assistant-page-content">
         <section className="assistant-intro">
           <div>
-            <div className="assistant-eyebrow"><span /> ASK ABOUT A PUBLIC SERVICE</div>
-            <h1>Let&apos;s find your next step.</h1>
-            <p>Ask a question in English, Sinhala, or Tamil. Passport guidance is currently available.</p>
+            <div className="assistant-eyebrow"><span /> <LocalizedText text="ASK ABOUT A PUBLIC SERVICE" /></div>
+              <h1><LocalizedText text="Let's find your next step." /></h1>
+              <p><LocalizedText text="Ask a question in English, Sinhala, or Tamil. Passport guidance is currently available." /></p>
           </div>
-          <Link className="assistant-intro-link" href="/services">Browse services <ArrowRight size={14} /></Link>
+            <Link className="assistant-intro-link" href="/services"><LocalizedText text="Browse services" /> <ArrowRight size={14} /></Link>
         </section>
 
         <div className="assistant-workspace-grid">
-          <section className="assistant-chat-panel" aria-label="CivicLens guided conversation">
+          <section className="assistant-chat-panel" aria-label={translate('CivicLens guided conversation', language)}>
             <div className="assistant-chat-heading">
               <div className="assistant-chat-mark"><Sparkles size={17} /></div>
-              <div><strong>CivicLens guide</strong><span><span /> {sending ? 'Preparing guidance…' : 'Ready for your question'}</span></div>
+              <div><strong><LocalizedText text="CivicLens guide" /></strong><span><span /> <LocalizedText text={sending ? 'Preparing guidance…' : 'Ready for your question'} /></span></div>
             </div>
 
             <div className="assistant-thread">
@@ -135,7 +137,7 @@ export function CivicLensAssistant() {
                   <MessageScrollerViewport className="assistant-thread-viewport">
                     <MessageScrollerContent className="assistant-thread-content">
                       <MessageScrollerItem messageId="today-marker">
-                        <Marker variant="separator" className="assistant-date-marker"><MarkerContent>Today</MarkerContent></Marker>
+                        <Marker variant="separator" className="assistant-date-marker"><MarkerContent><LocalizedText text="Today" /></MarkerContent></Marker>
                       </MessageScrollerItem>
                       {messages.map((message) => (
                         <MessageScrollerItem key={message.id} messageId={message.id} scrollAnchor={message.role === 'user'}>
@@ -145,9 +147,9 @@ export function CivicLensAssistant() {
                                 {message.role === 'assistant' ? <Sparkles size={15} /> : <UserRound size={15} />}
                               </MessageAvatar>
                               <MessageContent className="assistant-message-content">
-                                <MessageHeader className="assistant-message-header">{message.role === 'assistant' ? 'CivicLens guide' : 'You'}</MessageHeader>
+                                <MessageHeader className="assistant-message-header"><LocalizedText text={message.role === 'assistant' ? 'CivicLens guide' : 'You'} /></MessageHeader>
                                 <Bubble align={message.role === 'user' ? 'end' : 'start'} variant={message.role === 'user' ? 'default' : 'muted'} className="assistant-bubble">
-                                  <BubbleContent className="assistant-bubble-content">{message.text}{message.sources?.length ? <span className="assistant-message-sources">{message.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.title}</a>)}</span> : null}</BubbleContent>
+                                  <BubbleContent className="assistant-bubble-content">{message.id === 'welcome' ? <LocalizedText text={message.text} /> : message.text}{message.sources?.length ? <span className="assistant-message-sources">{message.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer"><LocalizedText text={source.title} /></a>)}</span> : null}</BubbleContent>
                                 </Bubble>
                               </MessageContent>
                             </Message>
@@ -163,37 +165,37 @@ export function CivicLensAssistant() {
             <div className="assistant-chat-bottom">
               <form className="assistant-composer" onSubmit={handleSubmit}>
                 <textarea
-                  aria-label="Ask CivicLens a question"
-                  placeholder="For example, what documents do I need for a passport?"
+                  aria-label={translate('Ask CivicLens a question', language)}
+                  placeholder={translate('For example, what documents do I need for a passport?', language)}
                   value={draft}
                   onChange={(event) => setDraft(event.target.value)}
                   onKeyDown={handleComposerKeyDown}
                   rows={1}
                 />
-                <Button className="assistant-send-button" size="icon-lg" type="submit" disabled={!draft.trim() || sending} aria-label="Send question" aria-busy={sending}><Send data-icon="inline-start" /></Button>
+                <Button className="assistant-send-button" size="icon-lg" type="submit" disabled={!draft.trim() || sending} aria-label={translate('Send question', language)} aria-busy={sending}><Send data-icon="inline-start" /></Button>
               </form>
-              <p className="assistant-composer-hint">Enter to send · Shift + Enter for a new line</p>
+              <p className="assistant-composer-hint"><LocalizedText text="Enter to send · Shift + Enter for a new line" /></p>
             </div>
           </section>
 
           <aside className="assistant-next-steps" aria-labelledby="assistant-next-steps-title">
             <div className="assistant-doc-heading">
               <span className="assistant-doc-heading-icon"><FileCheck2 size={18} /></span>
-              <div><h2 id="assistant-next-steps-title">Continue preparing</h2><p>Move from a question to an action.</p></div>
+              <div><h2 id="assistant-next-steps-title"><LocalizedText text="Continue preparing" /></h2><p><LocalizedText text="Move from a question to an action." /></p></div>
             </div>
-            <Link className="assistant-next-link" href="/services/passport"><span>1</span><div><strong>Read the passport guide</strong><small>See the listed documents and conditions.</small></div><ArrowRight size={16} /></Link>
-            <Link className="assistant-next-link" href="/checklist"><span>2</span><div><strong>Track your documents</strong><small>Save your checklist on this device.</small></div><ArrowRight size={16} /></Link>
-            <Link className="assistant-next-link" href="/document-checker"><span>3</span><div><strong>Review a sample form</strong><small>Use a fabricated form only.</small></div><ArrowRight size={16} /></Link>
-            <div className="assistant-privacy-note"><ShieldCheck size={17} /><div><strong>Use the assistant safely</strong><p>Questions are sent to the configured AI service. Don&apos;t share ID numbers or other sensitive personal information.</p></div></div>
-            <div className="assistant-preview-note"><span>Always confirm current requirements with the official department.</span><Link href="/sources">View official sources <ArrowRight size={13} /></Link></div>
+            <Link className="assistant-next-link" href="/services/passport"><span>1</span><div><strong><LocalizedText text="Read the passport guide" /></strong><small><LocalizedText text="See the listed documents and conditions." /></small></div><ArrowRight size={16} /></Link>
+            <Link className="assistant-next-link" href="/checklist"><span>2</span><div><strong><LocalizedText text="Track your documents" /></strong><small><LocalizedText text="Save your checklist on this device." /></small></div><ArrowRight size={16} /></Link>
+            <Link className="assistant-next-link" href="/document-checker"><span>3</span><div><strong><LocalizedText text="Review a sample form" /></strong><small><LocalizedText text="Use a fabricated form only." /></small></div><ArrowRight size={16} /></Link>
+            <div className="assistant-privacy-note"><ShieldCheck size={17} /><div><strong><LocalizedText text="Use the assistant safely" /></strong><p><LocalizedText text="Questions are sent to the configured AI service. Don't share ID numbers or other sensitive personal information." /></p></div></div>
+            <div className="assistant-preview-note"><span><LocalizedText text="Always confirm current requirements with the official department." /></span><Link href="/sources"><LocalizedText text="View official sources" /> <ArrowRight size={13} /></Link></div>
           </aside>
         </div>
 
         <section className="assistant-quick-questions" aria-label="Suggested questions">
-          <span>TRY ASKING</span>
-          {quickQuestions.map((question) => <button key={question} disabled={sending} onClick={() => sendMessage(question)}>{question}<ArrowRight size={13} /></button>)}
+          <span><LocalizedText text="TRY ASKING" /></span>
+          {quickQuestions.map((question) => <button key={question} disabled={sending} onClick={() => sendMessage(question)}><LocalizedText text={question} /><ArrowRight size={13} /></button>)}
         </section>
-        <footer className="assistant-footer"><span>CivicLens · Service guidance for Sri Lanka</span><span>AI guidance is not official government advice</span><Link href="/">Back to overview</Link></footer>
+        <footer className="assistant-footer"><span><LocalizedText text="CivicLens · Service guidance for Sri Lanka" /></span><span><LocalizedText text="AI guidance is not official government advice" /></span><Link href="/"><LocalizedText text="Back to overview" /></Link></footer>
       </div>
       </main>
     </>

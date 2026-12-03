@@ -28,17 +28,18 @@ CivicLens helps people find official Sri Lankan public-service information, prep
 | **Citizen** | Saved services, a personalized passport checklist, assistant history, and private document-review history |
 | **Staff** | Role-protected tools for service listings, official sources, reviewed knowledge, and admin analytics |
 
-The passport is the **only service with a researched step-by-step guide**. NIC, driving-licence, and birth-certificate entries are official links only.
+Passport guidance and a narrowly scoped **first-time NIC guide** are available. Driving-licence and birth-certificate entries remain official links only.
 
 ## Project progress
 
 | Work area | Status |
 |---|---|
 | Public, citizen, and staff access paths | Implemented; account and role flows still need manual verification |
-| Passport source desk review | Checked on **2026-12-03** against three Department pages; their pages show no publication or revision date |
+| Passport and first-time NIC source desk review | Checked on **2026-12-03** against official department pages; the pages show no publication or revision date |
 | Passport checklist | Personalized questions and conditional items implemented; test local and account sync before demo |
 | English, Sinhala, and Tamil assistant replies | Supported by the language preference; response quality has not yet been reviewed |
-| Full interface translation | Not complete; the current language control selects assistant response language, not translated page content |
+| Interface translation | First-pass translations cover core public pages, account flows, checklist, dashboard, assistant, document review, and staff navigation; admin forms and some dynamic content remain English, and all translations need native review |
+| Hosted Supabase schema | Updated SQL includes NIC source dates and publication status; it has not been rerun or verified in the hosted project |
 | Other service guides and verified knowledge | Not complete; research and human review are required |
 | Privacy, roles, and release checks | Not complete; follow [the manual test plan](docs/TEST_PLAN.md) with the configured Supabase project |
 
@@ -121,7 +122,11 @@ The source pages were opened on **2026-12-03**:
 - [Application forms](https://www.immigration.gov.lk/pages_e.php?id=24)
 - [General passport instructions](https://www.immigration.gov.lk/pages_e.php?id=7)
 
-The pages list Form K-35A and supporting documents for ordinary passports, including the birth certificate, NIC, photo-studio acknowledgement, and conditional documents. General instructions describe photo-studio digital photographs and fingerprint requirements. The pages do not show a publication or revision date; treat the contents as a dated snapshot and confirm the exact application route and requirements directly with the Department. The assistant is instructed not to treat listed fees or processing times as verified current guidance.
+The pages list Form K-35A and supporting documents for ordinary passports, including the birth certificate, NIC, photo-studio acknowledgement, and conditional documents. General instructions describe photo-studio digital photographs and fingerprint requirements.
+
+The [Department for Registration of Persons' NIC page](https://drp.gov.lk/en/normal.php) and its [ICAO photo information](https://drp.gov.lk/en/icao.php) were also reviewed on **2026-12-03**. CivicLens now covers first-time NIC applications only: age 15+, listed documents, and the certifying-officer route. Lost cards, amendments, late applications, dual citizenship, and special cases are not covered by this guide.
+
+None of these pages show a publication or revision date; treat the contents as dated snapshots and confirm exact procedures directly with the responsible Department. The assistant is instructed not to treat listed fees or processing times as verified current guidance.
 
 ## Safety and privacy
 

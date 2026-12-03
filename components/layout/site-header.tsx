@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react'
 import { Check, ChevronDown, Globe2, Languages, Menu, X } from 'lucide-react'
 import { CivicLensLogo } from '@/components/branding/civic-lens-logo'
 import { useCivicLanguage, type CivicLanguage } from '@/components/providers/civic-language-provider'
+import { LocalizedText } from '@/components/ui/localized-text'
+import { translate } from '@/lib/translations'
 import { createClient } from '@/lib/supabase/client'
 
 const publicLinks = [
@@ -48,7 +50,7 @@ export function SiteHeader() {
       <button
         className="service-mobile-toggle"
         type="button"
-        aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+        aria-label={translate(menuOpen ? 'Close navigation' : 'Open navigation', language)}
         aria-controls="primary-navigation"
         aria-expanded={menuOpen}
         onClick={() => setMenuOpen((open) => !open)}
@@ -63,15 +65,15 @@ export function SiteHeader() {
             aria-current={pathname === href || pathname.startsWith(`${href}/`) ? 'page' : undefined}
             onClick={() => { setMenuOpen(false); setLanguageOpen(false) }}
           >
-            {label}
+            <LocalizedText text={label} />
           </Link>
         ))}
-        {!signedIn && <Link className="public-signin-link" href="/auth" onClick={() => setMenuOpen(false)}>Sign in</Link>}
+        {!signedIn && <Link className="public-signin-link" href="/auth" onClick={() => setMenuOpen(false)}><LocalizedText text="Sign in" /></Link>}
         <div className="service-nav-language language-wrap">
-          <button className="language-button" type="button" onClick={() => setLanguageOpen((open) => !open)} aria-expanded={languageOpen} aria-controls="language-options" aria-haspopup="true" aria-label={`Assistant response language: ${languages.find((item) => item.value === language)?.label}`}>
+          <button className="language-button" type="button" onClick={() => setLanguageOpen((open) => !open)} aria-expanded={languageOpen} aria-controls="language-options" aria-haspopup="true" aria-label={`${translate('Assistant response language', language)}: ${languages.find((item) => item.value === language)?.label}`}>
             <Globe2 size={16} /><span>{languages.find((item) => item.value === language)?.label}</span><ChevronDown size={14} />
           </button>
-          {languageOpen && <div className="language-menu" id="language-options" aria-label="Choose assistant response language">{languages.map((item) => <button key={item.value} type="button" aria-pressed={language === item.value} onClick={() => { setLanguage(item.value); setLanguageOpen(false) }}><Languages size={15} />{item.label}{language === item.value && <Check size={14} />}</button>)}</div>}
+          {languageOpen && <div className="language-menu" id="language-options" aria-label={translate('Choose assistant response language', language)}>{languages.map((item) => <button key={item.value} type="button" aria-pressed={language === item.value} onClick={() => { setLanguage(item.value); setLanguageOpen(false) }}><Languages size={15} />{item.label}{language === item.value && <Check size={14} />}</button>)}</div>}
         </div>
       </nav>
     </header>

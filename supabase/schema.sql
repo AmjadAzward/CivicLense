@@ -344,6 +344,10 @@ insert into public.services(slug,title,summary,authority,official_url,status) va
  ('driving-licence','Driving licence','Licence application and renewal guidance','Department of Motor Traffic','https://dmt.gov.lk/','link_only'),
  ('birth-certificate','Birth certificates','Civil registration information','Registrar General''s Department','https://www.rgd.gov.lk/','link_only')
 on conflict(slug) do nothing;
+update public.services
+set status = 'published',
+    summary = 'First-time National Identity Card application guidance'
+where slug = 'nic' and status = 'link_only';
 do $$ begin
   if not exists (select 1 from pg_constraint where conname='service_sources_service_slug_fkey' and conrelid='public.service_sources'::regclass) then
     alter table public.service_sources add constraint service_sources_service_slug_fkey
@@ -355,6 +359,8 @@ insert into public.service_sources(service_slug,title,url,source_type) values
  ('passport','Department of Immigration – Application forms','https://www.immigration.gov.lk/pages_e.php?id=24','official_page'),
  ('passport','Department of Immigration – General instructions','https://www.immigration.gov.lk/pages_e.php?id=7','official_page'),
  ('nic','Department for Registration of Persons','https://drp.gov.lk/','official_page'),
+ ('nic','DRP – Obtaining a National Identity Card','https://drp.gov.lk/en/normal.php','official_page'),
+ ('nic','DRP – ICAO photographs','https://drp.gov.lk/en/icao.php','official_page'),
  ('driving-licence','Department of Motor Traffic','https://dmt.gov.lk/','official_page'),
  ('birth-certificate','Registrar General''s Department','https://www.rgd.gov.lk/','official_page')
 on conflict(service_slug,url) do nothing;
@@ -374,6 +380,16 @@ where service_slug = 'passport'
     'https://www.immigration.gov.lk/pages_e.php?id=24',
     'https://www.immigration.gov.lk/pages_e.php?id=7'
   );
+update public.service_sources
+set verified_at = date '2026-12-03',
+    verification_note = case url
+      when 'https://drp.gov.lk/en/normal.php'
+        then 'First-time NIC requirements reviewed. The Department page shows no publication or revision date.'
+      when 'https://drp.gov.lk/en/icao.php'
+        then 'Photo requirements reviewed. The Department page shows no publication or revision date.'
+    end
+where service_slug = 'nic'
+  and url in ('https://drp.gov.lk/en/normal.php','https://drp.gov.lk/en/icao.php');
 
 -- Bootstrap the first admin after signup using the account UUID:
 -- insert into public.user_roles(user_id,role) values ('AUTH-USER-UUID','admin');

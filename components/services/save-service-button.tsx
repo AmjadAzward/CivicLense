@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { LocalizedText } from '@/components/ui/localized-text'
 import { createClient } from '@/lib/supabase/client'
 
 export function SaveServiceButton({ slug }: { slug: string }) {
@@ -34,5 +35,5 @@ export function SaveServiceButton({ slug }: { slug: string }) {
     if (result.error) setMessage('Could not update saved services. Please try again.')
     else { setSaved(!saved); setMessage(saved ? 'Removed from your saved services.' : 'Saved to your dashboard.') }
   }
-  return <div className="save-service-control">{userId ? <button type="button" className="subtle-button" onClick={toggle} disabled={busy}>{busy ? 'Saving…' : saved ? 'Remove saved service' : 'Save this service'}</button> : <Link className="source" href="/auth">Sign in to save this service</Link>}{message && <span role="status" className="muted">{message}</span>}</div>
+  return <div className="save-service-control">{userId ? <button type="button" className="subtle-button" onClick={toggle} disabled={busy}><LocalizedText text={busy ? 'Saving…' : saved ? 'Remove saved service' : 'Save this service'} /></button> : <Link className="source" href="/auth"><LocalizedText text="Sign in to save this service" /></Link>}{message && <span role="status" className="muted"><LocalizedText text={message} /></span>}</div>
 }

@@ -6,6 +6,9 @@ import { ArrowLeft, ArrowRight, FileCheck2, MessageCircle, ShieldCheck } from 'l
 import { SiteFooter } from '@/components/layout/site-footer'
 import { SiteHeader } from '@/components/layout/site-header'
 import { CitizenGate } from '@/components/auth/citizen-gate'
+import { LocalizedText } from '@/components/ui/localized-text'
+import { useCivicLanguage } from '@/components/providers/civic-language-provider'
+import { translate } from '@/lib/translations'
 import { createClient } from '@/lib/supabase/client'
 
 type Answer = 'yes' | 'no' | 'unsure' | null
@@ -65,6 +68,7 @@ function saveOnDevice(checked: Record<string, boolean>, answers: Answers, showNo
 }
 
 function ChecklistContent() {
+  const { language } = useCivicLanguage()
   const [checked, setChecked] = useState<Record<string, boolean>>({})
   const [answers, setAnswers] = useState<Answers>(emptyAnswers)
   const [loaded, setLoaded] = useState(false)
@@ -185,22 +189,22 @@ function ChecklistContent() {
 
   return <><SiteHeader /><main className="shell">
     <Link className="page-back-link" href="/services/passport"><ArrowLeft size={15} /> Passport guide</Link>
-    <div className="page-title service-detail-title"><span className="pill pill-available">STEP 2 · PREPARE</span><h1>Your passport checklist</h1><p>Answer a few optional questions to hide items that do not apply. If you are unsure, keep the item visible and check the Department&apos;s instructions.</p></div>
+    <div className="page-title service-detail-title"><span className="pill pill-available"><LocalizedText text="STEP 2 · PREPARE" /></span><h1><LocalizedText text="Your passport checklist" /></h1><p><LocalizedText text="Answer a few optional questions to hide items that do not apply. If you are unsure, keep the item visible and check the Department&apos;s instructions." /></p></div>
     <section className="panel checklist-panel" aria-labelledby="checklist-heading">
-      <h2 id="checklist-heading">About your application</h2>
-      <div className="checklist-questions">{questions.map((question) => <label className="label" key={question.key}>{question.label}<select className="field" disabled={!loaded} value={answers[question.key] ?? ''} onChange={(event) => {
+      <h2 id="checklist-heading"><LocalizedText text="About your application" /></h2>
+      <div className="checklist-questions">{questions.map((question) => <label className="label" key={question.key}><LocalizedText text={question.label} /><select className="field" disabled={!loaded} value={answers[question.key] ?? ''} onChange={(event) => {
         const value = event.target.value
         updateAnswer(question.key, value === 'yes' || value === 'no' || value === 'unsure' ? value : null)
-      }}><option value="">Choose one</option><option value="yes">Yes</option><option value="no">No</option><option value="unsure">Not sure</option></select></label>)}</div>
-      <div className="checklist-progress-heading"><h2>Preparation progress</h2><strong aria-live="polite">{done} of {visibleItems.length} ready · {progress}%</strong></div>
-      <div className="checklist-progress-track" role="progressbar" aria-label="Checklist progress" aria-valuemin={0} aria-valuemax={visibleItems.length} aria-valuenow={done}><span style={{ width: `${progress}%` }} /></div>
-      <div className="checklist-items">{visibleItems.map((item) => <label className="checkitem" key={item.id}><input type="checkbox" disabled={!loaded} checked={checked[item.id] === true} onChange={(event) => updateChecked(item.id, event.target.checked)} /><span><strong>{item.text}</strong><small>{item.note}</small></span></label>)}</div>
-      <div className="notice" role="note">This is a planning aid, not confirmation that your application is complete. These source pages do not show a publication or revision date. Verify current requirements with the Department of Immigration and Emigration.</div>
-      {notice && <p className="muted" role="status">{notice}</p>}
-      {!signedIn && <p className="muted">Progress is saved on this device. <Link href="/auth">Sign in</Link> to sync it with your account.</p>}
-      <div className="checklist-actions"><a className="source" href="https://www.immigration.gov.lk/pages_e.php?id=8" target="_blank" rel="noreferrer"><ShieldCheck size={15} /> Verify official requirements</a><button className="subtle-button" type="button" disabled={!loaded || (done === 0 && Object.values(answers).every((answer) => answer === null))} onClick={() => { if (window.confirm('Clear your answers and checklist progress?')) { setChecked({}); setAnswers(emptyAnswers); saveOnDevice({}, emptyAnswers, setNotice) } }}>Clear progress</button></div>
+      }}><option value=""><LocalizedText text="Choose one" /></option><option value="yes"><LocalizedText text="Yes" /></option><option value="no"><LocalizedText text="No" /></option><option value="unsure"><LocalizedText text="Not sure" /></option></select></label>)}</div>
+      <div className="checklist-progress-heading"><h2><LocalizedText text="Preparation progress" /></h2><strong aria-live="polite"><LocalizedText text="{done} of {total} ready · {progress}%" values={{ done, total: visibleItems.length, progress }} /></strong></div>
+      <div className="checklist-progress-track" role="progressbar" aria-label={translate('Preparation progress', language)} aria-valuemin={0} aria-valuemax={visibleItems.length} aria-valuenow={done}><span style={{ width: `${progress}%` }} /></div>
+      <div className="checklist-items">{visibleItems.map((item) => <label className="checkitem" key={item.id}><input type="checkbox" disabled={!loaded} checked={checked[item.id] === true} onChange={(event) => updateChecked(item.id, event.target.checked)} /><span><strong><LocalizedText text={item.text} /></strong><small><LocalizedText text={item.note} /></small></span></label>)}</div>
+      <div className="notice" role="note"><LocalizedText text="This is a planning aid, not confirmation that your application is complete. These source pages do not show a publication or revision date. Verify current requirements with the Department of Immigration and Emigration." /></div>
+      {notice && <p className="muted" role="status"><LocalizedText text={notice} /></p>}
+      {!signedIn && <p className="muted"><LocalizedText text="Progress is saved on this device." /> <Link href="/auth"><LocalizedText text="Sign in" /></Link> <LocalizedText text="to sync it with your account." /></p>}
+      <div className="checklist-actions"><a className="source" href="https://www.immigration.gov.lk/pages_e.php?id=8" target="_blank" rel="noreferrer"><ShieldCheck size={15} /> <LocalizedText text="Verify official requirements" /></a><button className="subtle-button" type="button" disabled={!loaded || (done === 0 && Object.values(answers).every((answer) => answer === null))} onClick={() => { if (window.confirm(translate('Clear your answers and checklist progress?', language))) { setChecked({}); setAnswers(emptyAnswers); saveOnDevice({}, emptyAnswers, setNotice) } }}><LocalizedText text="Clear progress" /></button></div>
     </section>
-    <section className="checklist-next-actions" aria-label="Continue preparing"><Link href="/document-checker"><FileCheck2 size={17} /><span><strong>Review a sample form</strong><small>Use a fabricated sample only.</small></span><ArrowRight size={15} /></Link><Link href="/assistant"><MessageCircle size={17} /><span><strong>Ask CivicLens</strong><small>Get help understanding a step.</small></span><ArrowRight size={15} /></Link></section><SiteFooter />
+    <section className="checklist-next-actions" aria-label={translate('Continue preparing', language)}><Link href="/document-checker"><FileCheck2 size={17} /><span><strong><LocalizedText text="Review a sample form" /></strong><small><LocalizedText text="Use a fabricated sample only." /></small></span><ArrowRight size={15} /></Link><Link href="/assistant"><MessageCircle size={17} /><span><strong><LocalizedText text="Ask CivicLens" /></strong><small><LocalizedText text="Get help understanding a step." /></small></span><ArrowRight size={15} /></Link></section><SiteFooter />
   </main></>
 }
 

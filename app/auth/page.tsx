@@ -5,9 +5,13 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { SiteHeader } from '@/components/layout/site-header'
 import { createClient } from '@/lib/supabase/client'
+import { LocalizedText } from '@/components/ui/localized-text'
+import { useCivicLanguage } from '@/components/providers/civic-language-provider'
+import { translate } from '@/lib/translations'
 
 export default function AuthPage() {
   const router = useRouter()
+  const { language } = useCivicLanguage()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
@@ -106,34 +110,34 @@ export default function AuthPage() {
       <SiteHeader />
       <main className="shell">
         <div className="page-title">
-          <h1>Citizen account</h1>
-          <p>Sign in to sync checklists and view your saved services, conversations, and document reviews.</p>
+          <h1><LocalizedText text="Citizen account" /></h1>
+          <p><LocalizedText text="Sign in to sync checklists and view your saved services, conversations, and document reviews." /></p>
         </div>
         {signedInEmail ? (
           <section className="panel account-panel">
-            <h2>You’re signed in</h2>
+            <h2><LocalizedText text="You’re signed in" /></h2>
             <p className="muted">{signedInEmail}</p>
             <div className="checklist-actions">
-              <Link className="primary" href="/dashboard">Open my dashboard</Link>
-              <button className="subtle-button" type="button" disabled={busy} onClick={signOut}>Sign out</button>
+              <Link className="primary" href="/dashboard"><LocalizedText text="Open my dashboard" /></Link>
+              <button className="subtle-button" type="button" disabled={busy} onClick={signOut}><LocalizedText text="Sign out" /></button>
             </div>
           </section>
         ) : (
           <section className="panel account-panel">
-            <label className="label" htmlFor="account-email">Email address</label>
+            <label className="label" htmlFor="account-email"><LocalizedText text="Email address" /></label>
             <input id="account-email" className="field" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
-            <label className="label" htmlFor="account-password" style={{ marginTop: 14 }}>Password</label>
-            <input id="account-password" className="field" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 6 characters" />
+            <label className="label" htmlFor="account-password" style={{ marginTop: 14 }}><LocalizedText text="Password" /></label>
+            <input id="account-password" className="field" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder={translate('At least 6 characters', language)} />
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 9, marginTop: 17 }}>
-              <button className="primary" type="button" disabled={busy || !email || !password} onClick={signIn}>{busy ? 'Please wait…' : 'Sign in'}</button>
-              <button className="primary" type="button" disabled={busy || !email || password.length < 6} onClick={signUp}>Create account</button>
-              <button className="subtle-button" type="button" disabled={busy || !email} onClick={requestPasswordReset}>Forgot password?</button>
+              <button className="primary" type="button" disabled={busy || !email || !password} onClick={signIn}><LocalizedText text={busy ? 'Please wait…' : 'Sign in'} /></button>
+              <button className="primary" type="button" disabled={busy || !email || password.length < 6} onClick={signUp}><LocalizedText text="Create account" /></button>
+              <button className="subtle-button" type="button" disabled={busy || !email} onClick={requestPasswordReset}><LocalizedText text="Forgot password?" /></button>
             </div>
-            {message && <p className="muted" role="status">{message}</p>}
-            <div className="notice">You can use CivicLens as a guest. Accounts sync data through your Supabase project. Use fabricated sample documents only.</div>
+            {message && <p className="muted" role="status"><LocalizedText text={message} /></p>}
+            <div className="notice"><LocalizedText text="You can use CivicLens as a guest. Accounts sync data through your Supabase project. Use fabricated sample documents only." /></div>
           </section>
         )}
-        <p><Link className="source" href="/">← Back to CivicLens</Link></p>
+        <p><Link className="source" href="/">← <LocalizedText text="Back to CivicLens" /></Link></p>
       </main>
     </>
   )

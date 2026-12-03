@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { SiteHeader } from '@/components/layout/site-header'
 import { CitizenGate } from '@/components/auth/citizen-gate'
+import { LocalizedText } from '@/components/ui/localized-text'
 
 const maxFileSize = 8 * 1024 * 1024
 const supportedTypes = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp']
@@ -65,27 +66,27 @@ function DocumentCheckerContent() {
     <>
       <SiteHeader />
       <main className="shell">
-        <Link className="page-back-link" href="/checklist"><ArrowLeft size={15} /> Passport checklist</Link>
+        <Link className="page-back-link" href="/checklist"><ArrowLeft size={15} /> <LocalizedText text="Passport checklist" /></Link>
         <div className="page-title">
-          <span className="pill">OPTIONAL PREPARATION TOOL</span>
-          <h1>Review a sample document</h1>
-          <p>Get help spotting visible blank fields or unclear text before you prepare an application.</p>
+          <span className="pill"><LocalizedText text="OPTIONAL PREPARATION TOOL" /></span>
+          <h1><LocalizedText text="Review a sample document" /></h1>
+          <p><LocalizedText text="Get help spotting visible blank fields or unclear text before you prepare an application." /></p>
         </div>
         <section className="panel document-checker-panel" aria-labelledby="upload-title">
           <form onSubmit={analyze}>
-            <h2 id="upload-title">Choose a document</h2>
-            <p className="muted">PDF, PNG, JPG, or WEBP · up to 8 MB</p>
-            <label className="upload" htmlFor="document-file">Select a file from your device
+            <h2 id="upload-title"><LocalizedText text="Choose a document" /></h2>
+            <p className="muted"><LocalizedText text="PDF, PNG, JPG, or WEBP · up to 8 MB" /></p>
+            <label className="upload" htmlFor="document-file"><LocalizedText text="Select a file from your device" />
               <input id="document-file" style={{ display: 'block', marginTop: 12 }} type="file" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp" onChange={(event) => selectFile(event.target.files?.[0])} />
             </label>
-            {file && <p className="selected-file">Selected: <strong>{file.name}</strong> · {(file.size / 1024 / 1024).toFixed(2)} MB</p>}
-            {error && <p className="form-error" role="alert">{error}</p>}
+            {file && <p className="selected-file"><LocalizedText text="Selected:" /> <strong>{file.name}</strong> · {(file.size / 1024 / 1024).toFixed(2)} MB</p>}
+            {error && <p className="form-error" role="alert"><LocalizedText text={error} /></p>}
             <button className="primary" type="submit" disabled={!file || busy} aria-busy={busy}>
-              {busy ? 'Reviewing document…' : 'Review document'}
+              <LocalizedText text={busy ? 'Reviewing document…' : 'Review document'} />
             </button>
           </form>
-          {result && <section className="analysis-result" aria-labelledby="result-title" aria-live="polite"><h2 id="result-title">Review notes</h2><div>{result}</div><p>Check each item yourself and confirm requirements with the department. {saved ? 'This review is saved in your account history; the file itself is not saved.' : 'Sign in to save this review in your account history.'}</p><Link className="source" href="/checklist">Return to your checklist <ArrowRight size={14} /></Link></section>}
-          <div className="notice" role="note">Use a fabricated sample form. Do not upload a real passport, National Identity Card, birth certificate, or other sensitive personal document. The file is sent to the configured AI service for analysis and is processed in memory by CivicLens. For signed-in users, the analysis result and filename are saved to private account history; the file itself is not saved. The result is not official validation.</div>
+          {result && <section className="analysis-result" aria-labelledby="result-title" aria-live="polite"><h2 id="result-title"><LocalizedText text="Review notes" /></h2><div>{result}</div><p><LocalizedText text="Check each item yourself and confirm requirements with the department." /> <LocalizedText text={saved ? 'This review is saved in your account history; the file itself is not saved.' : 'Sign in to save this review in your account history.'} /></p><Link className="source" href="/checklist"><LocalizedText text="Return to your checklist" /> <ArrowRight size={14} /></Link></section>}
+          <div className="notice" role="note"><LocalizedText text="Use a fabricated sample form. Do not upload a real passport, National Identity Card, birth certificate, or other sensitive personal document. The file is sent to the configured AI service for analysis and is processed in memory by CivicLens. For signed-in users, the analysis result and filename are saved to private account history; the file itself is not saved. The result is not official validation." /></div>
         </section>
         <SiteFooter />
       </main>

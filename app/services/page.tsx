@@ -4,6 +4,7 @@ import { SiteFooter } from '@/components/layout/site-footer'
 import { SiteHeader } from '@/components/layout/site-header'
 import { services } from '@/lib/services'
 import { createClient } from '@/lib/supabase/server'
+import { LocalizedText } from '@/components/ui/localized-text'
 
 const serviceIcons = [FileText, IdCard, CarFront, FileText]
 
@@ -16,9 +17,9 @@ export default async function ServicesPage() {
       <SiteHeader />
       <main className="shell">
         <div className="page-title">
-          <span className="pill">SERVICE CATALOGUE</span>
-          <h1>What do you need help with?</h1>
-          <p>Choose a service to see practical next steps, available guidance, and the official department to contact.</p>
+          <span className="pill"><LocalizedText text="SERVICE CATALOGUE" /></span>
+          <h1><LocalizedText text="What do you need help with?" /></h1>
+          <p><LocalizedText text="Choose a service to see practical next steps, available guidance, and the official department to contact." /></p>
         </div>
         <div className="grid service-catalogue-grid">
           {catalogue.map((service, index) => {
@@ -29,17 +30,17 @@ export default async function ServicesPage() {
               <Link className="service" href={`/services/${service.slug}`} key={service.slug}>
                 <div className="service-icon"><Icon size={21} aria-hidden="true" /></div>
                 <span className={`pill ${available ? 'pill-available' : 'pill-planned'}`}>
-                  {available ? 'Guide available' : 'Official links only'}
+                  <LocalizedText text={available ? 'Guide available' : 'Official links only'} />
                 </span>
-                <strong>{service.title}</strong>
-                <small>{service.short}</small>
-                <span className="service-card-action">{available ? 'View guide' : 'View department'} <ArrowRight size={15} /></span>
+                <strong><LocalizedText text={service.title} /></strong>
+                <small><LocalizedText text={service.short} /></small>
+                <span className="service-card-action"><LocalizedText text={available ? 'View guide' : 'View department'} /> <ArrowRight size={15} /></span>
               </Link>
             )
           })}
         </div>
         <div className="notice" role="note">
-          Only passport guidance is currently available in CivicLens. Other services link to their responsible department while their guides are being reviewed.
+          <LocalizedText text="Passport and first-time NIC guidance are currently available in CivicLens. Other services link to their responsible department while their guides are being reviewed." />
         </div>
         <SiteFooter />
       </main>

@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { LocalizedText } from '@/components/ui/localized-text'
 
 export default function ResetPasswordPage() {
   const router = useRouter()
@@ -49,16 +50,16 @@ export default function ResetPasswordPage() {
   return (
     <main className="shell">
       <section className="panel account-panel">
-        <h1>Choose a new password</h1>
+        <h1><LocalizedText text="Choose a new password" /></h1>
         {ready ? (
           <form onSubmit={updatePassword}>
-            <label className="label" htmlFor="new-password">New password</label>
+            <label className="label" htmlFor="new-password"><LocalizedText text="New password" /></label>
             <input id="new-password" className="field" type="password" autoComplete="new-password" minLength={6} required value={password} onChange={(event) => setPassword(event.target.value)} />
-            <button className="primary" type="submit" disabled={busy || password.length < 6}>{busy ? 'Saving…' : 'Update password'}</button>
+            <button className="primary" type="submit" disabled={busy || password.length < 6}><LocalizedText text={busy ? 'Saving…' : 'Update password'} /></button>
           </form>
         ) : null}
-        {message && <p className="muted" role="status">{message}</p>}
-        <Link className="source" href="/auth">Back to sign in</Link>
+        {message && <p className="muted" role="status"><LocalizedText text={message} /></p>}
+        <Link className="source" href="/auth"><LocalizedText text="Back to sign in" /></Link>
       </section>
     </main>
   )

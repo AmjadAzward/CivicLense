@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { StaffHeader } from '@/components/admin/staff-header'
+import { LocalizedText } from '@/components/ui/localized-text'
 import { createClient } from '@/lib/supabase/server'
 
 export default async function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -13,7 +14,7 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
   if (!role) redirect('/dashboard')
 
   return <><StaffHeader email={user.email ?? 'Staff account'} role={role} /><main className="shell admin-shell">
-    <div className="admin-heading"><div><span className="pill">STAFF WORKSPACE</span><h1>Admin console</h1><p>Manage public-service content and knowledge from your staff workspace.</p></div><Link className="source" href="/">Open citizen site ↗</Link></div>
+    <div className="admin-heading"><div><span className="pill"><LocalizedText text="STAFF WORKSPACE" /></span><h1><LocalizedText text="Admin console" /></h1><p><LocalizedText text="Manage public-service content and knowledge from your staff workspace." /></p></div><Link className="source" href="/"><LocalizedText text="Open citizen site ↗" /></Link></div>
     {children}
   </main></>
 }

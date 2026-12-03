@@ -8,7 +8,7 @@ export type Service = {
   formSource?: string
 }
 
-// Keep the catalogue honest: only the passport guide is currently researched.
+// Keep the catalogue honest: only researched service paths are available.
 export const services: Service[] = [
   {
     slug: 'passport',
@@ -22,10 +22,10 @@ export const services: Service[] = [
   {
     slug: 'nic',
     title: 'National Identity Card',
-    short: 'First NIC, lost NIC and amendments',
-    status: 'Coming next',
+    short: 'First-time National Identity Card application guidance',
+    status: 'Available now',
     authority: 'Department for Registration of Persons',
-    source: 'https://drp.gov.lk/',
+    source: 'https://drp.gov.lk/en/normal.php',
   },
   {
     slug: 'driving-licence',

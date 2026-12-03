@@ -6,6 +6,7 @@ Use this checklist before a demo or release. It describes checks to perform; it 
 
 - Open `/` and confirm the page offers guest, citizen, and staff paths.
 - Browse `/about`, `/services`, a service detail page, and `/sources` while signed out.
+- Open `/services/nic` and confirm the first-time-only scope, certifying-officer route, dated DRP sources, and live-verification caveat are visible.
 - Confirm the public header has Home, About, Services, Official sources, and Sign in.
 - Confirm no citizen data or staff controls appear in guest browsing.
 
@@ -63,8 +64,9 @@ Expected behavior: distinguish conditional requirements, cite available official
 
 ## Interface translation and accessibility
 
-- The interface is currently primarily English; selecting Sinhala or Tamil changes assistant response preference but does not translate page content.
-- Before calling the UI multilingual, translate and human-review navigation, forms, errors, empty states, consent/privacy text, and staff tools in English, Sinhala, and Tamil.
+- A first translation pass covers core public pages, account flows, the passport checklist, dashboard, assistant, document review, and staff navigation. Admin forms, some dynamic messages, and other content remain English.
+- Selecting Sinhala or Tamil also changes the assistant response preference. Review the interface translations with native speakers before describing the product as multilingual.
+- Complete coverage for forms, errors, empty states, consent/privacy text, and staff tools in English, Sinhala, and Tamil.
 - Check Sinhala and Tamil font rendering, keyboard navigation, focus visibility, labels, and narrow-screen layouts after translation.
 
 ## Demo file and privacy

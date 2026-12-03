@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { LocalizedText } from '@/components/ui/localized-text'
 
 export default function AuthCallbackPage() {
   const router = useRouter()
@@ -47,9 +48,9 @@ export default function AuthCallbackPage() {
   return (
     <main className="shell">
       <section className="panel account-panel">
-        <h1>Account confirmation</h1>
-        <p role="status">{message}</p>
-        <Link className="source" href="/auth">Go to sign in</Link>
+        <h1><LocalizedText text="Account confirmation" /></h1>
+        <p role="status"><LocalizedText text={message} /></p>
+        <Link className="source" href="/auth"><LocalizedText text="Go to sign in" /></Link>
       </section>
     </main>
   )
