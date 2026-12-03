@@ -13,6 +13,7 @@ const links = [
   { href: '/assistant', label: 'AI assistant' },
   { href: '/checklist', label: 'My checklist' },
   { href: '/document-checker', label: 'Document checker' },
+  { href: '/dashboard', label: 'Dashboard' },
   { href: '/sources', label: 'Official sources' },
   { href: '/auth', label: 'Account' },
 ]

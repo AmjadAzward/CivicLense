@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react'
 import Link from 'next/link'
 import { ArrowRight, FileCheck2, Send, ShieldCheck, Sparkles, UserRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -10,11 +10,13 @@ import { Bubble, BubbleContent } from '@/components/ui/bubble'
 import { Marker, MarkerContent } from '@/components/ui/marker'
 import { Message, MessageAvatar, MessageContent, MessageGroup, MessageHeader } from '@/components/ui/message'
 import { MessageScroller, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from '@/components/ui/message-scroller'
+import { createClient } from '@/lib/supabase/client'
 
 type ChatMessage = {
   id: string
   role: 'assistant' | 'user'
   text: string
+  sources?: { title: string; url: string }[]
 }
 
 const quickQuestions = ['I need to renew my passport', 'What if I do not have a previous passport?', 'Where can I confirm the requirements?']
@@ -23,6 +25,7 @@ export function CivicLensAssistant() {
   const [draft, setDraft] = useState('')
   const { language } = useCivicLanguage()
   const [sending, setSending] = useState(false)
+  const [sessionId, setSessionId] = useState<string | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome',
@@ -30,6 +33,27 @@ export function CivicLensAssistant() {
       text: 'Hello! Tell me which public service you need help with. I can help with passport preparation and point you to official sources.',
     },
   ])
+
+  useEffect(() => {
+    let active = true
+    async function restoreConversation() {
+      const supabase = createClient()
+      if (!supabase) return
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
+      const { data: session } = await supabase.from('chat_sessions').select('id').eq('user_id', user.id).order('updated_at', { ascending: false }).limit(1).maybeSingle()
+      if (!session || !active) return
+      const { data: savedMessages } = await supabase.from('chat_messages').select('id,role,content,sources').eq('session_id', session.id).order('created_at', { ascending: true }).limit(40)
+      if (!active || !savedMessages?.length) return
+      setSessionId(session.id)
+      setMessages(savedMessages.filter((item) => item.role === 'assistant' || item.role === 'user').map((item) => ({
+        id: String(item.id), role: item.role as 'assistant' | 'user', text: item.content,
+        sources: Array.isArray(item.sources) ? item.sources as { title: string; url: string }[] : [],
+      })))
+    }
+    void restoreConversation()
+    return () => { active = false }
+  }, [])
 
   async function sendMessage(text = draft) {
     const question = text.trim()
@@ -39,16 +63,28 @@ export function CivicLensAssistant() {
     setDraft('')
     setSending(true)
     try {
+      const supabase = createClient()
+      let activeSessionId = sessionId
+      if (supabase && !activeSessionId) {
+        const { data: { user } } = await supabase.auth.getUser()
+        if (user) {
+          const { data } = await supabase.from('chat_sessions').insert({ user_id: user.id, title: question.slice(0, 80), language }).select('id').single()
+          if (data) { activeSessionId = data.id; setSessionId(data.id) }
+        }
+      }
+      if (supabase && activeSessionId) {
+        await supabase.from('chat_messages').insert({ session_id: activeSessionId, role: 'user', content: question })
+      }
       const response = await fetch('/api/assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: question, language }),
+        body: JSON.stringify({ message: question, language, sessionId: activeSessionId }),
       })
       const data = await response.json()
       const reply = response.ok
         ? data.answer || 'I could not prepare an answer. Please try again.'
         : data.error || 'The assistant is unavailable. Please try again.'
-      setMessages((current) => [...current, { id: crypto.randomUUID(), role: 'assistant', text: reply }])
+      setMessages((current) => [...current, { id: crypto.randomUUID(), role: 'assistant', text: reply, sources: data.sources }])
     } catch {
       setMessages((current) => [...current, {
         id: crypto.randomUUID(),
@@ -111,7 +147,7 @@ export function CivicLensAssistant() {
                               <MessageContent className="assistant-message-content">
                                 <MessageHeader className="assistant-message-header">{message.role === 'assistant' ? 'CivicLens guide' : 'You'}</MessageHeader>
                                 <Bubble align={message.role === 'user' ? 'end' : 'start'} variant={message.role === 'user' ? 'default' : 'muted'} className="assistant-bubble">
-                                  <BubbleContent className="assistant-bubble-content">{message.text}</BubbleContent>
+                                  <BubbleContent className="assistant-bubble-content">{message.text}{message.sources?.length ? <span className="assistant-message-sources">{message.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.title}</a>)}</span> : null}</BubbleContent>
                                 </Bubble>
                               </MessageContent>
                             </Message>

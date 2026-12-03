@@ -52,9 +52,10 @@ Keep the key only in `.env.local`. Never put it in a client component, GitHub re
 1. Create a Supabase project: https://supabase.com/
 2. Copy Project URL and anon/public key into `.env.local`.
 3. Run `supabase/schema.sql` in Supabase SQL Editor.
-4. Visit `/auth` to test sign-up/sign-in.
+4. If you want admin tools, sign up the intended administrator and follow the role bootstrap instructions at the bottom of `supabase/schema.sql`.
+5. Visit `/auth` to test sign-up/sign-in.
 
-Supabase auth is a starter integration. Check email confirmation and redirect URL settings in Supabase. Checklist progress currently saves in local browser storage on this device; it is not yet persisted to Supabase.
+Supabase auth is a starter integration. Check email confirmation and redirect URL settings in Supabase. The schema includes tables and RLS for the planned database features, but the application interfaces are not connected to most of them yet. See [docs/SUPABASE_HANDOFF.md](docs/SUPABASE_HANDOFF.md) for the table map and integration notes. Checklist progress currently saves in local browser storage on this device until a frontend/backend integration connects it.
 
 ## 5. Pages and API
 | Path | Purpose |

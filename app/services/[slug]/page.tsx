@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight, ExternalLink, FileCheck2, MessageCircle, ShieldCheck } from 'lucide-react'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { SiteHeader } from '@/components/layout/site-header'
+import { SaveServiceButton } from '@/components/services/save-service-button'
 import { services } from '@/lib/services'
 
 export function generateStaticParams() {
@@ -52,6 +53,7 @@ export default async function ServiceDetail({ params }: { params: Promise<{ slug
           <span className="pill pill-available">Passport guide</span>
           <h1>Passport application or renewal</h1>
           <p>A general preparation guide. Check the Department&apos;s latest instructions for your circumstances before applying.</p>
+          <SaveServiceButton slug={service.slug} />
         </div>
 
         <div className="service-flow-steps" aria-label="Preparation flow">

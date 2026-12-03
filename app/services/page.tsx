@@ -3,10 +3,14 @@ import { ArrowRight, CarFront, FileText, IdCard } from 'lucide-react'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { SiteHeader } from '@/components/layout/site-header'
 import { services } from '@/lib/services'
+import { createClient } from '@/lib/supabase/server'
 
 const serviceIcons = [FileText, IdCard, CarFront, FileText]
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const supabase = await createClient()
+  const { data: databaseServices } = supabase ? await supabase.from('services').select('slug,title,summary,status').in('status', ['link_only', 'published']).order('title') : { data: null }
+  const catalogue = databaseServices?.length ? databaseServices.map((service) => ({ slug: service.slug, title: service.title, short: service.summary, status: service.status === 'published' ? 'Available now' as const : 'Coming next' as const })) : services
   return (
     <>
       <SiteHeader />
@@ -17,7 +21,7 @@ export default function ServicesPage() {
           <p>Choose a service to see practical next steps, available guidance, and the official department to contact.</p>
         </div>
         <div className="grid service-catalogue-grid">
-          {services.map((service, index) => {
+          {catalogue.map((service, index) => {
             const Icon = serviceIcons[index % serviceIcons.length]
             const available = service.status === 'Available now'
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
+import { createClient } from "@/lib/supabase/server";
 export const runtime="nodejs";
 export const maxDuration=60;
 
@@ -27,6 +28,17 @@ Do not infer personal facts. Do not claim the application is accepted/rejected. 
    ]}],
    config:{temperature:0.1}
   });
-  return NextResponse.json({analysis:result.text||"No readable content was identified."});
+  const analysis=result.text||"No readable content was identified.";
+  const supabase=await createClient();
+  const {data:{user}}=supabase?await supabase.auth.getUser():{data:{user:null}};
+  let saved=false;
+  if(supabase&&user){
+   const {data:document}=await supabase.from("uploaded_documents").insert({user_id:user.id,original_filename:file.name.slice(0,255),mime_type:file.type,size_bytes:file.size,status:"completed"}).select("id").single();
+   if(document){
+    const {error}=await supabase.from("document_analyses").insert({uploaded_document_id:document.id,user_id:user.id,result:{analysis},model:process.env.GEMINI_MODEL||"gemini-2.5-flash"});
+    if(!error)saved=true;else await supabase.from("uploaded_documents").delete().eq("id",document.id);
+   }
+  }
+  return NextResponse.json({analysis,saved});
  }catch(error){console.error("Document analysis API error",error);return NextResponse.json({error:"Unable to analyze this file. Try a clearer PDF or image."},{status:500});}
 }

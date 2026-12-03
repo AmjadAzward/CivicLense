@@ -14,6 +14,7 @@ export default function DocumentChecker() {
   const [result, setResult] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [saved, setSaved] = useState(false)
 
   function selectFile(selected: File | undefined) {
     setError('')
@@ -47,7 +48,7 @@ export default function DocumentChecker() {
       const response = await fetch('/api/analyze', { method: 'POST', body })
       const data = await response.json()
       if (!response.ok) setError(data.error || 'We could not analyze this file. Please try again.')
-      else setResult(data.analysis || 'No readable content was identified.')
+      else { setResult(data.analysis || 'No readable content was identified.'); setSaved(Boolean(data.saved)) }
     } catch {
       setError('Unable to connect. Check your connection and try again.')
     } finally {
@@ -78,8 +79,8 @@ export default function DocumentChecker() {
               {busy ? 'Reviewing document…' : 'Review document'}
             </button>
           </form>
-          {result && <section className="analysis-result" aria-labelledby="result-title" aria-live="polite"><h2 id="result-title">Review notes</h2><div>{result}</div><p>Check each item yourself and confirm requirements with the department.</p><Link className="source" href="/checklist">Return to your checklist <ArrowRight size={14} /></Link></section>}
-          <div className="notice" role="note">Use a fabricated sample form. Do not upload a real passport, National Identity Card, birth certificate, or other sensitive personal document. When you request a review, the file is sent to the configured AI service for analysis and is not stored by CivicLens. The result is not official validation.</div>
+          {result && <section className="analysis-result" aria-labelledby="result-title" aria-live="polite"><h2 id="result-title">Review notes</h2><div>{result}</div><p>Check each item yourself and confirm requirements with the department. {saved ? 'This review is saved in your account history; the file itself is not saved.' : 'Sign in to save this review in your account history.'}</p><Link className="source" href="/checklist">Return to your checklist <ArrowRight size={14} /></Link></section>}
+          <div className="notice" role="note">Use a fabricated sample form. Do not upload a real passport, National Identity Card, birth certificate, or other sensitive personal document. The file is sent to the configured AI service for analysis and is processed in memory by CivicLens. For signed-in users, the analysis result and filename are saved to private account history; the file itself is not saved. The result is not official validation.</div>
         </section>
         <SiteFooter />
       </main>
