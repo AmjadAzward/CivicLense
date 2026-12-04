@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { Landmark } from 'lucide-react'
+import Image from 'next/image'
+import logo from '@/app/uyashas-logo.png'
 
 type CivicLensLogoProps = {
   className: string
@@ -8,13 +9,15 @@ type CivicLensLogoProps = {
 export function CivicLensLogo({ className }: CivicLensLogoProps) {
   return (
     <Link href="/" className={`civic-lens-logo ${className}`} aria-label="CivicLens home">
-      <span className="civic-lens-logo-mark" aria-hidden="true">
-        <Landmark size={20} strokeWidth={2.1} />
-      </span>
-      <span className="civic-lens-logo-wordmark">
-        civic<span>lens</span>
-        <small>YOUR GUIDE TO PUBLIC ACCESS</small>
-      </span>
+      <Image
+        src={logo}
+        alt="CivicLens"
+        width={1536}
+        height={728}
+        priority
+        unoptimized
+        className="civic-lens-logo-image"
+      />
     </Link>
   )
 }
