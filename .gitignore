@@ -6,6 +6,8 @@
 # next.js
 /.next/
 /out/
+/coverage/
+/.turbo/
 
 # production
 /build
@@ -18,6 +20,7 @@ yarn-error.log*
 
 # env files
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -25,3 +28,5 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.DS_Store
+dist/
