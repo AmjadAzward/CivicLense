@@ -1160,3 +1160,35 @@ body { padding-top:64px; }
   .assistant-page-content { padding-left:16px; padding-right:16px; }
 }
 .assistant-page { min-height:calc(100vh - 64px); }
+.assistant-language-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+  max-width: 260px;
+}
+
+.assistant-language-button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid #52745b;
+  border-radius: 8px;
+  background: #f5f2e9;
+  color: #203b32;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.assistant-language-button:hover {
+  background: #e7ede5;
+}
+
+.assistant-language-button:focus-visible {
+  outline: 2px solid #52745b;
+  outline-offset: 3px;
+}
