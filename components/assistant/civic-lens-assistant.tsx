@@ -70,7 +70,7 @@ export function CivicLensAssistant() {
     {
       id: 'language-prompt',
       role: 'assistant',
-      text: 'Hello! Welcome to CivicLens. Which language would you prefer to continue our conversation in?',
+      text: 'Welcome to CivicLens! Choose your preferred language to continue.',
     },
   ])
 
@@ -89,7 +89,7 @@ export function CivicLensAssistant() {
           {
             id: 'language-prompt',
             role: 'assistant',
-            text: 'Hello! Welcome to CivicLens. Which language would you prefer to continue our conversation in?',
+            text: 'Welcome to CivicLens! Choose your preferred language to continue.',
           },
         ])
 
@@ -427,13 +427,36 @@ export function CivicLensAssistant() {
 )}
 
                                       {message.id === 'language-prompt' && !selectedLanguage && (
-                                        <div className="assistant-language-options">
+                                        <div
+                                          className="assistant-language-options"
+                                          style={{
+                                            display: 'grid',
+                                            gap: 8,
+                                            width: 'min(100%, 208px)',
+                                            marginTop: 12,
+                                          }}
+                                        >
                                           {languageOptions.map((option) => (
                                             <button
                                               key={option.value}
                                               type="button"
                                               className="assistant-language-button"
                                               onClick={() => chooseLanguage(option.value)}
+                                              style={{
+                                                minHeight: 37,
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'space-between',
+                                                padding: '0 11px',
+                                                border: '1px solid #9cad94',
+                                                borderRadius: 6,
+                                                background: '#f6f4ec',
+                                                color: '#29473a',
+                                                fontSize: 12,
+                                                fontWeight: 650,
+                                                textAlign: 'left',
+                                                cursor: 'pointer',
+                                              }}
                                             >
                                               {option.label}
                                               <ArrowRight size={14} />
