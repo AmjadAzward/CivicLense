@@ -1060,6 +1060,7 @@ body { padding-top:64px; }
 }
 .service-nav { flex:0 1 auto; gap:4px; }
 .service-nav a { min-height:44px; display:inline-flex; align-items:center; padding:0 10px; border-radius:8px; white-space:nowrap; transition:background-color .16s,color .16s; }
+html[lang="ta"] .service-nav > a { font-size:11px; }
 .service-nav a:hover { background:#e9eee4; color:var(--civic-deep); }
 .service-nav a[aria-current=page] { background:#e5ecdf; color:var(--civic-deep); font-weight:700; }
 .service-nav-language { display:flex; align-items:center; }
