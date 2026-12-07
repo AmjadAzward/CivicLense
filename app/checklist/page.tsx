@@ -59,9 +59,9 @@ function readChecked(value: unknown): Record<string, boolean> {
   )
 }
 
-function saveOnDevice(checked: Record<string, boolean>, answers: Answers, showNotice: (notice: string) => void) {
+function saveOnDevice(userId: string, checked: Record<string, boolean>, answers: Answers, showNotice: (notice: string) => void) {
   try {
-    window.localStorage.setItem(storageKey, JSON.stringify({ checked, answers }))
+    window.localStorage.setItem(`${storageKey}:${userId}`, JSON.stringify({ checked, answers }))
   } catch {
     showNotice('Device storage is unavailable. Checklist changes will remain only for this visit.')
   }
@@ -73,6 +73,7 @@ function ChecklistContent() {
   const [answers, setAnswers] = useState<Answers>(emptyAnswers)
   const [loaded, setLoaded] = useState(false)
   const [signedIn, setSignedIn] = useState(false)
+  const [accountUserId, setAccountUserId] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
   const visibleItems = useMemo(
     () => items.filter((item) => !item.condition || answers[item.condition] !== 'no'),
@@ -84,39 +85,33 @@ function ChecklistContent() {
   function updateAnswer(key: AnswerKey, answer: Answer) {
     const nextAnswers = { ...answers, [key]: answer }
     setAnswers(nextAnswers)
-    saveOnDevice(checked, nextAnswers, setNotice)
+    if (accountUserId) saveOnDevice(accountUserId, checked, nextAnswers, setNotice)
   }
 
   function updateChecked(id: string, value: boolean) {
     const nextChecked = { ...checked, [id]: value }
     setChecked(nextChecked)
-    saveOnDevice(nextChecked, answers, setNotice)
+    if (accountUserId) saveOnDevice(accountUserId, nextChecked, answers, setNotice)
   }
 
   useEffect(() => {
     let active = true
     async function load() {
-      try {
-        const local = window.localStorage.getItem(storageKey)
-        if (local) {
-          const value: unknown = JSON.parse(local)
-          if (Array.isArray(value)) {
-            setChecked(readChecked(value))
-          } else if (value && typeof value === 'object') {
-            const record = value as Record<string, unknown>
-            setChecked(readChecked(record.checked))
-            setAnswers(readAnswers(record.answers))
-          }
-        }
-      } catch {
-        setNotice('Saved on this device could not be read. You can continue with a fresh checklist.')
-      }
-
       const supabase = createClient()
       if (supabase) {
         const { data: { user } } = await supabase.auth.getUser()
+        if (!active) return
         if (user && active) {
           setSignedIn(true)
+          setAccountUserId(user.id)
+          let localProgress: unknown = null
+          try {
+            const local = window.localStorage.getItem(`${storageKey}:${user.id}`)
+            if (local) localProgress = JSON.parse(local)
+          } catch {
+            setNotice('Saved on this device could not be read. You can continue with a fresh checklist.')
+          }
+
           const { data, error } = await supabase.from('checklists')
             .select('id,item_states,answers')
             .eq('user_id', user.id)
@@ -125,8 +120,14 @@ function ChecklistContent() {
             .order('updated_at', { ascending: false })
             .limit(1)
             .maybeSingle()
+          if (!active) return
           if (error) {
             setNotice('Your account checklist could not be loaded. Device progress is still available.')
+            if (localProgress && typeof localProgress === 'object') {
+              const record = localProgress as Record<string, unknown>
+              setChecked(readChecked(record.checked))
+              setAnswers(readAnswers(record.answers))
+            }
           } else if (data && active) {
             const states = readChecked(data.item_states)
             setChecked(Object.fromEntries(items.map((item, index) => [
@@ -134,6 +135,10 @@ function ChecklistContent() {
               states[item.id] ?? states[String(index)] ?? false,
             ])))
             setAnswers(readAnswers(data.answers))
+          } else if (localProgress && typeof localProgress === 'object') {
+            const record = localProgress as Record<string, unknown>
+            setChecked(readChecked(record.checked))
+            setAnswers(readAnswers(record.answers))
           }
         }
       }
@@ -145,13 +150,13 @@ function ChecklistContent() {
 
   useEffect(() => {
     if (!loaded) return
-    if (!signedIn) return
+    if (!signedIn || !accountUserId) return
     const timer = window.setTimeout(() => { void saveProgress() }, 350)
     async function saveProgress() {
       const supabase = createClient()
       if (!supabase) return
       const { data: { user } } = await supabase.auth.getUser()
-      if (!user) return
+      if (!user || user.id !== accountUserId) return
       const { data: existing, error: loadError } = await supabase.from('checklists')
         .select('id,status')
         .eq('user_id', user.id)
@@ -185,7 +190,7 @@ function ChecklistContent() {
       setNotice(result.error ? 'Saved on this device; account sync is temporarily unavailable.' : 'Progress saved to your account.')
     }
     return () => window.clearTimeout(timer)
-  }, [answers, checked, done, loaded, signedIn, visibleItems])
+  }, [accountUserId, answers, checked, done, loaded, signedIn, visibleItems])
 
   return <><SiteHeader /><main className="shell">
     <Link className="page-back-link" href="/services/passport"><ArrowLeft size={15} /> Passport guide</Link>
@@ -202,7 +207,7 @@ function ChecklistContent() {
       <div className="notice" role="note"><LocalizedText text="This is a planning aid, not confirmation that your application is complete. These source pages do not show a publication or revision date. Verify current requirements with the Department of Immigration and Emigration." /></div>
       {notice && <p className="muted" role="status"><LocalizedText text={notice} /></p>}
       {!signedIn && <p className="muted"><LocalizedText text="Progress is saved on this device." /> <Link href="/auth"><LocalizedText text="Sign in" /></Link> <LocalizedText text="to sync it with your account." /></p>}
-      <div className="checklist-actions"><a className="source" href="https://www.immigration.gov.lk/pages_e.php?id=8" target="_blank" rel="noreferrer"><ShieldCheck size={15} /> <LocalizedText text="Verify official requirements" /></a><button className="subtle-button" type="button" disabled={!loaded || (done === 0 && Object.values(answers).every((answer) => answer === null))} onClick={() => { if (window.confirm(translate('Clear your answers and checklist progress?', language))) { setChecked({}); setAnswers(emptyAnswers); saveOnDevice({}, emptyAnswers, setNotice) } }}><LocalizedText text="Clear progress" /></button></div>
+      <div className="checklist-actions"><a className="source" href="https://www.immigration.gov.lk/pages_e.php?id=8" target="_blank" rel="noreferrer"><ShieldCheck size={15} /> <LocalizedText text="Verify official requirements" /></a><button className="subtle-button" type="button" disabled={!loaded || (done === 0 && Object.values(answers).every((answer) => answer === null))} onClick={() => { if (window.confirm(translate('Clear your answers and checklist progress?', language))) { setChecked({}); setAnswers(emptyAnswers); if (accountUserId) saveOnDevice(accountUserId, {}, emptyAnswers, setNotice) } }}><LocalizedText text="Clear progress" /></button></div>
     </section>
     <section className="checklist-next-actions" aria-label={translate('Continue preparing', language)}><Link href="/document-checker"><FileCheck2 size={17} /><span><strong><LocalizedText text="Review a sample form" /></strong><small><LocalizedText text="Use a fabricated sample only." /></small></span><ArrowRight size={15} /></Link><Link href="/assistant"><MessageCircle size={17} /><span><strong><LocalizedText text="Ask CivicLens" /></strong><small><LocalizedText text="Get help understanding a step." /></small></span><ArrowRight size={15} /></Link></section><SiteFooter />
   </main></>
