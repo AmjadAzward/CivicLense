@@ -337,17 +337,25 @@ create policy "Staff update civic guidelines" on storage.objects for update to a
 create policy "Staff delete civic guidelines" on storage.objects for delete to authenticated
   using(bucket_id='civic-guidelines' and public.has_staff_role(array['admin','editor']));
 
--- Seed current project services. Only passport is marked published.
+-- Seed current project services and publish the researched public guides.
 insert into public.services(slug,title,summary,authority,official_url,status) values
  ('passport','Passport services','New passport, renewal and replacement guidance','Department of Immigration and Emigration','https://www.immigration.gov.lk/pages_e.php?id=8','published'),
  ('nic','National Identity Card','NIC application and related services','Department for Registration of Persons','https://drp.gov.lk/','link_only'),
- ('driving-licence','Driving licence','Licence application and renewal guidance','Department of Motor Traffic','https://dmt.gov.lk/','link_only'),
- ('birth-certificate','Birth certificates','Civil registration information','Registrar General''s Department','https://www.rgd.gov.lk/','link_only')
+ ('driving-licence','Driving licence','First-time light-vehicle licence and renewal guidance','Department of Motor Traffic','https://dmt.gov.lk/index.php?id=48&lang=en&option=com_content&view=article','published'),
+ ('birth-certificate','Birth certificates','Local birth registration and certified copy guidance','Registrar General''s Department','https://www.rgd.gov.lk/web/index.php/en/e-services/e-bmd/request-certified-copies-of-birth-marriage-and-death-certificates-online','published')
 on conflict(slug) do nothing;
 update public.services
 set status = 'published',
     summary = 'First-time National Identity Card application guidance'
 where slug = 'nic' and status = 'link_only';
+update public.services
+set status = 'published', summary = 'First-time light-vehicle licence and renewal guidance',
+    official_url = 'https://dmt.gov.lk/index.php?id=48&lang=en&option=com_content&view=article'
+where slug = 'driving-licence' and status <> 'archived';
+update public.services
+set status = 'published', summary = 'Local birth registration and certified copy guidance',
+    official_url = 'https://www.rgd.gov.lk/web/index.php/en/e-services/e-bmd/request-certified-copies-of-birth-marriage-and-death-certificates-online'
+where slug = 'birth-certificate' and status <> 'archived';
 do $$ begin
   if not exists (select 1 from pg_constraint where conname='service_sources_service_slug_fkey' and conrelid='public.service_sources'::regclass) then
     alter table public.service_sources add constraint service_sources_service_slug_fkey
@@ -361,9 +369,17 @@ insert into public.service_sources(service_slug,title,url,source_type) values
  ('nic','Department for Registration of Persons','https://drp.gov.lk/','official_page'),
  ('nic','DRP – Obtaining a National Identity Card','https://drp.gov.lk/en/normal.php','official_page'),
  ('nic','DRP – ICAO photographs','https://drp.gov.lk/en/icao.php','official_page'),
- ('driving-licence','Department of Motor Traffic','https://dmt.gov.lk/','official_page'),
- ('birth-certificate','Registrar General''s Department','https://www.rgd.gov.lk/','official_page')
+ ('driving-licence','DMT – New driving licence','https://dmt.gov.lk/index.php?id=48&lang=en&option=com_content&view=article','official_page'),
+ ('driving-licence','DMT – Renewal and extension','https://dmt.gov.lk/index.php?Itemid=180&id=49&lang=en&option=com_content&view=article','official_page'),
+ ('birth-certificate','RGD – Online certified copies','https://www.rgd.gov.lk/web/index.php/en/e-services/e-bmd/request-certified-copies-of-birth-marriage-and-death-certificates-online','official_page'),
+ ('birth-certificate','RGD – Birth registration','https://www.rgd.gov.lk/web/index.php/en/component/content/article/birth-registration?Itemid=135&catid=10%3Abirth','official_page'),
+ ('birth-certificate','RGD – Late or unregistered births','https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/birth/registration-of-unregistered-birth','official_page'),
+ ('birth-certificate','RGD – Birth application forms','https://www.rgd.gov.lk/web/index.php/en/application-form1/birth','official_page')
 on conflict(service_slug,url) do nothing;
+update public.service_sources
+set is_active = false, updated_at = now()
+where (service_slug = 'driving-licence' and url = 'https://dmt.gov.lk/')
+   or (service_slug = 'birth-certificate' and url = 'https://www.rgd.gov.lk/');
 update public.service_sources
 set verified_at = date '2026-12-03',
     verification_note = case url
@@ -390,6 +406,30 @@ set verified_at = date '2026-12-03',
     end
 where service_slug = 'nic'
   and url in ('https://drp.gov.lk/en/normal.php','https://drp.gov.lk/en/icao.php');
+update public.service_sources
+set verified_at = date '2026-12-07',
+    verification_note = case url
+      when 'https://dmt.gov.lk/index.php?id=48&lang=en&option=com_content&view=article'
+        then 'First-time light-vehicle application requirements reviewed. Check DMT for current appointments, fees, and office availability.'
+      when 'https://dmt.gov.lk/index.php?Itemid=180&id=49&lang=en&option=com_content&view=article'
+        then 'Renewal document requirements reviewed. Confirm current service details with DMT.'
+      when 'https://www.rgd.gov.lk/web/index.php/en/e-services/e-bmd/request-certified-copies-of-birth-marriage-and-death-certificates-online'
+        then 'Local eBMD copy request process reviewed. Confirm the current process and availability with RGD.'
+      when 'https://www.rgd.gov.lk/web/index.php/en/component/content/article/birth-registration?Itemid=135&catid=10%3Abirth'
+        then 'Hospital and home birth registration information reviewed. Late, overseas, and special cases use separate procedures.'
+      when 'https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/birth/registration-of-unregistered-birth'
+        then 'Separate late-registration procedure reviewed; applicants should confirm case-specific documents with RGD.'
+      when 'https://www.rgd.gov.lk/web/index.php/en/application-form1/birth'
+        then 'RGD birth registration forms page reviewed.'
+    end
+where url in (
+  'https://dmt.gov.lk/index.php?id=48&lang=en&option=com_content&view=article',
+  'https://dmt.gov.lk/index.php?Itemid=180&id=49&lang=en&option=com_content&view=article',
+  'https://www.rgd.gov.lk/web/index.php/en/e-services/e-bmd/request-certified-copies-of-birth-marriage-and-death-certificates-online',
+  'https://www.rgd.gov.lk/web/index.php/en/component/content/article/birth-registration?Itemid=135&catid=10%3Abirth',
+  'https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/birth/registration-of-unregistered-birth',
+  'https://www.rgd.gov.lk/web/index.php/en/application-form1/birth'
+);
 
 -- Bootstrap the first admin after signup using the account UUID:
 -- insert into public.user_roles(user_id,role) values ('AUTH-USER-UUID','admin');

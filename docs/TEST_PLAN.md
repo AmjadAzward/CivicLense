@@ -7,6 +7,8 @@ Use this checklist before a demo or release. It describes checks to perform; it 
 - Open `/` and confirm the page offers guest, citizen, and staff paths.
 - Browse `/about`, `/services`, a service detail page, and `/sources` while signed out.
 - Open `/services/nic` and confirm the first-time-only scope, certifying-officer route, dated DRP sources, and live-verification caveat are visible.
+- Open `/services/driving-licence` and `/services/birth-certificate`; confirm their scope limits, official sources, and current-requirements caveats are visible.
+- Confirm guests can read all service guides without signing in. Sign in as a citizen and confirm the same guides load and can be saved. Sign in as an authorized staff member and open **Public service guides** from the staff navigation.
 - Confirm the public header has Home, About, Services, Official sources, and Sign in.
 - Confirm no citizen data or staff controls appear in guest browsing.
 

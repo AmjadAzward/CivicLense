@@ -16,6 +16,7 @@ const staffLinks = [
   { href: '/admin/sources', label: 'Official sources' },
   { href: '/admin/knowledge', label: 'Knowledge library' },
   { href: '/admin/analytics', label: 'Usage stats' },
+  { href: '/services', label: 'Public service guides' },
 ]
 
 export function StaffHeader({ email, role }: { email: string; role: 'admin' | 'editor' }) {

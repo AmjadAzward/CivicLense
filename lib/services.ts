@@ -30,17 +30,17 @@ export const services: Service[] = [
   {
     slug: 'driving-licence',
     title: 'Driving licence',
-    short: 'Licence application and renewal guidance',
-    status: 'Coming next',
+    short: 'First-time light-vehicle licence and renewal guidance',
+    status: 'Available now',
     authority: 'Department of Motor Traffic',
-    source: 'https://dmt.gov.lk/',
+    source: 'https://dmt.gov.lk/index.php?id=48&lang=en&option=com_content&view=article',
   },
   {
     slug: 'birth-certificate',
     title: 'Birth certificate',
-    short: 'Registration and certificate guidance',
-    status: 'Coming next',
+    short: 'Local birth registration and certified copy guidance',
+    status: 'Available now',
     authority: "Registrar General's Department",
-    source: 'https://www.rgd.gov.lk/',
+    source: 'https://www.rgd.gov.lk/web/index.php/en/e-services/e-bmd/request-certified-copies-of-birth-marriage-and-death-certificates-online',
   },
 ]

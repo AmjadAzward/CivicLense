@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, ExternalLink, FileCheck2, MessageCircle, ShieldC
 import { SiteFooter } from '@/components/layout/site-footer'
 import { SiteHeader } from '@/components/layout/site-header'
 import { SaveServiceButton } from '@/components/services/save-service-button'
+import { BirthCertificateGuide, DrivingLicenceGuide } from '@/components/services/additional-service-guides'
 import { LocalizedText } from '@/components/ui/localized-text'
 import { services } from '@/lib/services'
 
@@ -64,6 +65,9 @@ export default async function ServiceDetail({ params }: { params: Promise<{ slug
       </>
     )
   }
+
+  if (service.slug === 'driving-licence') return <DrivingLicenceGuide service={service} />
+  if (service.slug === 'birth-certificate') return <BirthCertificateGuide service={service} />
 
   if (service.slug !== 'passport') {
     return (

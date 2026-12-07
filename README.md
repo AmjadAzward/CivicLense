@@ -28,7 +28,7 @@ CivicLens helps people find official Sri Lankan public-service information, prep
 | **Citizen** | Saved services, a personalized passport checklist, assistant history, and private document-review history |
 | **Staff** | Role-protected tools for service listings, official sources, reviewed knowledge, and admin analytics |
 
-Passport guidance and a narrowly scoped **first-time NIC guide** are available. Driving-licence and birth-certificate entries remain official links only.
+Passport, narrowly scoped **first-time NIC**, **first-time light-vehicle driving licence and renewal**, and **birth registration/certified-copy** guides are available. All service guides are public; authorized staff can open them from the staff navigation. Each guide directs special cases to the relevant department.
 
 ## Project progress
 
@@ -36,11 +36,12 @@ Passport guidance and a narrowly scoped **first-time NIC guide** are available. 
 |---|---|
 | Public, citizen, and staff access paths | Implemented; account and role flows still need manual verification |
 | Passport and first-time NIC source desk review | Checked on **2026-12-03** against official department pages; the pages show no publication or revision date |
+| Driving licence and birth certificate guides | First-time light-vehicle and renewal steps, local birth registration, and certified-copy request steps checked against official DMT/RGD pages on **2026-12-07**; special cases remain out of scope |
 | Passport checklist | Personalized questions and conditional items implemented; test local and account sync before demo |
 | English, Sinhala, and Tamil assistant replies | Supported by the language preference; response quality has not yet been reviewed |
 | Interface translation | First-pass translations cover core public pages, account flows, checklist, dashboard, assistant, document review, and staff navigation; admin forms and some dynamic content remain English, and all translations need native review |
-| Hosted Supabase schema | Updated SQL includes NIC source dates and publication status; it has not been rerun or verified in the hosted project |
-| Other service guides and verified knowledge | Not complete; research and human review are required |
+| Hosted Supabase schema | Updated SQL now marks the driving-licence and birth-certificate guide records as published and seeds dated official sources; rerun and verify these latest changes in the hosted project |
+| Semantic knowledge library | Not complete; add reviewed source text and embeddings before relying on assistant retrieval |
 | Privacy, roles, and release checks | Not complete; follow [the manual test plan](docs/TEST_PLAN.md) with the configured Supabase project |
 
 The date above records a CivicLens page check, **not** a government publication date or a guarantee that requirements remain current. Recheck live instructions with the Department before relying on them.
@@ -95,7 +96,7 @@ Public browsing works without Gemini. Live AI features require `GEMINI_API_KEY`.
 4. Assign `admin` or `editor` roles only to trusted staff using the SQL instructions at the bottom of `schema.sql`.
 5. Configure the public environment variables in `.env.local`. Never use a service-role or secret key in browser code.
 
-The schema creates database tables, row-level security policies, and private buckets. Reapplying the updated schema records the 2026-12-03 source check for the three passport references; the hosted database is not changed by a Git push. See [the Supabase handoff](docs/SUPABASE_HANDOFF.md) for role, privacy, and setup details.
+The schema creates database tables, row-level security policies, private buckets, and published guide/source records. Reapply the latest `supabase/schema.sql` to update the hosted catalogue and record the DMT/RGD source checks dated 2026-12-07; Git changes do not update Supabase. See [the Supabase handoff](docs/SUPABASE_HANDOFF.md) for role, privacy, and setup details.
 
 ## Main pages
 
@@ -105,6 +106,9 @@ The schema creates database tables, row-level security policies, and private buc
 | `/about` | About CivicLens |
 | `/services` | Public service catalogue |
 | `/services/passport` | Passport preparation guide |
+| `/services/nic` | First-time NIC guide |
+| `/services/driving-licence` | First light-vehicle licence and renewal guide |
+| `/services/birth-certificate` | Local birth registration and certified-copy guide |
 | `/sources` | Official source register and recorded check dates |
 | `/auth` | Citizen sign-in, account creation, and recovery |
 | `/dashboard` | Citizen's saved services and history |
@@ -125,6 +129,10 @@ The source pages were opened on **2026-12-03**:
 The pages list Form K-35A and supporting documents for ordinary passports, including the birth certificate, NIC, photo-studio acknowledgement, and conditional documents. General instructions describe photo-studio digital photographs and fingerprint requirements.
 
 The [Department for Registration of Persons' NIC page](https://drp.gov.lk/en/normal.php) and its [ICAO photo information](https://drp.gov.lk/en/icao.php) were also reviewed on **2026-12-03**. CivicLens now covers first-time NIC applications only: age 15+, listed documents, and the certifying-officer route. Lost cards, amendments, late applications, dual citizenship, and special cases are not covered by this guide.
+
+The [DMT new licence](https://dmt.gov.lk/index.php?id=48&lang=en&option=com_content&view=article) and [renewal](https://dmt.gov.lk/index.php?Itemid=180&id=49&lang=en&option=com_content&view=article) pages were checked on **2026-12-07**. CivicLens covers the first light-vehicle licence steps and standard renewal documents; heavy vehicle classes, duplicates, foreign licence conversions, current fees, and office-specific details must be checked with DMT.
+
+The RGD pages for [online certified copies](https://www.rgd.gov.lk/web/index.php/en/e-services/e-bmd/request-certified-copies-of-birth-marriage-and-death-certificates-online), [local birth registration](https://www.rgd.gov.lk/web/index.php/en/component/content/article/birth-registration?Itemid=135&catid=10%3Abirth), and [late or unregistered births](https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/birth/registration-of-unregistered-birth) were checked on **2026-12-07**. The guide covers local hospital/home notification and the standard certified-copy request; late, overseas, amended, and complex cases need separate RGD instructions.
 
 None of these pages show a publication or revision date; treat the contents as dated snapshots and confirm exact procedures directly with the responsible Department. The assistant is instructed not to treat listed fees or processing times as verified current guidance.
 

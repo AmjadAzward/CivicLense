@@ -11,7 +11,8 @@ const serviceIcons = [FileText, IdCard, CarFront, FileText]
 export default async function ServicesPage() {
   const supabase = await createClient()
   const { data: databaseServices } = supabase ? await supabase.from('services').select('slug,title,summary,status').in('status', ['link_only', 'published']).order('title') : { data: null }
-  const catalogue = databaseServices?.length ? databaseServices.map((service) => ({ slug: service.slug, title: service.title, short: service.summary, status: service.status === 'published' ? 'Available now' as const : 'Coming next' as const })) : services
+  const availableGuides = new Set(services.filter((service) => service.status === 'Available now').map((service) => service.slug))
+  const catalogue = databaseServices?.length ? databaseServices.map((service) => ({ slug: service.slug, title: service.title, short: service.summary, status: service.status === 'published' || availableGuides.has(service.slug) ? 'Available now' as const : 'Coming next' as const })) : services
   return (
     <>
       <SiteHeader />
@@ -40,7 +41,7 @@ export default async function ServicesPage() {
           })}
         </div>
         <div className="notice" role="note">
-          <LocalizedText text="Passport and first-time NIC guidance are currently available in CivicLens. Other services link to their responsible department while their guides are being reviewed." />
+          <LocalizedText text="Passport, first-time NIC, driving licence, and birth certificate guides are available. Each guide has a defined scope; check the linked official instructions for other situations." />
         </div>
         <SiteFooter />
       </main>
