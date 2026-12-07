@@ -1,4 +1,5 @@
 import type { CivicLanguage } from '@/components/providers/civic-language-provider'
+import { serviceGuideTranslations } from '@/lib/service-guide-translations'
 
 const translations: Record<Exclude<CivicLanguage, 'English'>, Record<string, string>> = {
   Sinhala: {
@@ -666,7 +667,7 @@ const translations: Record<Exclude<CivicLanguage, 'English'>, Record<string, str
 }
 
 export function translate(text: string, language: CivicLanguage, values?: Record<string, string | number>): string {
-  const translated = language === 'English' ? text : translations[language][text] ?? text
+  const translated = language === 'English' ? text : translations[language][text] ?? serviceGuideTranslations[language][text] ?? text
   if (!values) return translated
   return translated.replace(/\{(\w+)\}/g, (placeholder, key: string) => String(values[key] ?? placeholder))
 }

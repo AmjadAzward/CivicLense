@@ -8,6 +8,7 @@ Use this checklist before a demo or release. It describes checks to perform; it 
 - Browse `/about`, `/services`, a service detail page, and `/sources` while signed out.
 - Open `/services/nic` and confirm the first-time-only scope, certifying-officer route, dated DRP sources, and live-verification caveat are visible.
 - Open `/services/driving-licence` and `/services/birth-certificate`; confirm their scope limits, official sources, and current-requirements caveats are visible.
+- Switch the site language to Sinhala and Tamil on both routes; confirm guide instructions, caveats, source labels, and catalogue summaries are translated. Have fluent speakers review these translations before release.
 - Confirm guests can read all service guides without signing in. Sign in as a citizen and confirm the same guides load and can be saved. Sign in as an authorized staff member and open **Public service guides** from the staff navigation.
 - Confirm the public header has Home, About, Services, Official sources, and Sign in.
 - Confirm no citizen data or staff controls appear in guest browsing.
@@ -66,7 +67,7 @@ Expected behavior: distinguish conditional requirements, cite available official
 
 ## Interface translation and accessibility
 
-- A first translation pass covers core public pages, account flows, the passport checklist, dashboard, assistant, document review, and staff navigation. Admin forms, some dynamic messages, and other content remain English.
+- A first translation pass covers core public pages, account flows, the passport checklist, dashboard, assistant, document review, staff navigation, and the new driving-licence and birth-certificate guides. Admin forms, some dynamic messages, and other content remain English.
 - Selecting Sinhala or Tamil also changes the assistant response preference. Review the interface translations with native speakers before describing the product as multilingual.
 - Complete coverage for forms, errors, empty states, consent/privacy text, and staff tools in English, Sinhala, and Tamil.
 - Check Sinhala and Tamil font rendering, keyboard navigation, focus visibility, labels, and narrow-screen layouts after translation.

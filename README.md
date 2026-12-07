@@ -39,7 +39,7 @@ Passport, narrowly scoped **first-time NIC**, **first-time light-vehicle driving
 | Driving licence and birth certificate guides | First-time light-vehicle and renewal steps, local birth registration, and certified-copy request steps checked against official DMT/RGD pages on **2026-12-07**; special cases remain out of scope |
 | Passport checklist | Personalized questions and conditional items implemented; test local and account sync before demo |
 | English, Sinhala, and Tamil assistant replies | Supported by the language preference; response quality has not yet been reviewed |
-| Interface translation | First-pass translations cover core public pages, account flows, checklist, dashboard, assistant, document review, and staff navigation; admin forms and some dynamic content remain English, and all translations need native review |
+| Interface translation | First-pass Sinhala and Tamil translations now cover the driving-licence and birth-certificate guides and their catalogue labels, alongside core public and citizen flows; admin forms and some dynamic content remain English, and all translations still need native-speaker review |
 | Hosted Supabase schema | Updated SQL now marks the driving-licence and birth-certificate guide records as published and seeds dated official sources; rerun and verify these latest changes in the hosted project |
 | Semantic knowledge library | Not complete; add reviewed source text and embeddings before relying on assistant retrieval |
 | Privacy, roles, and release checks | Not complete; follow [the manual test plan](docs/TEST_PLAN.md) with the configured Supabase project |
