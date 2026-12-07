@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { SiteHeader } from '@/components/layout/site-header'
 import { createClient } from '@/lib/supabase/client'
 import { LocalizedText } from '@/components/ui/localized-text'
+import { SiteFooter } from '@/components/layout/site-footer'
 import { useCivicLanguage } from '@/components/providers/civic-language-provider'
 import { translate } from '@/lib/translations'
 
@@ -138,6 +139,7 @@ export default function AuthPage() {
           </section>
         )}
         <p><Link className="source" href="/">← <LocalizedText text="Back to CivicLens" /></Link></p>
+        <SiteFooter />
       </main>
     </>
   )

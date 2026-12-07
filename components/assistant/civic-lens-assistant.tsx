@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ArrowRight, FileCheck2, Send, ShieldCheck, Sparkles, UserRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SiteHeader } from '@/components/layout/site-header'
+import { SiteFooter } from '@/components/layout/site-footer'
 import { useCivicLanguage } from '@/components/providers/civic-language-provider'
 import { Bubble, BubbleContent } from '@/components/ui/bubble'
 import { Marker, MarkerContent } from '@/components/ui/marker'
@@ -612,7 +613,7 @@ export function CivicLensAssistant() {
               <LocalizedText text="Back to overview" />
             </Link>
           </footer>
-
+          <SiteFooter />
         </div>
       </main>
     </>
