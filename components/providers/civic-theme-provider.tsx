@@ -26,15 +26,11 @@ export function CivicThemeProvider({ children }: { children: ReactNode }) {
     let initial: CivicTheme = 'light'
     try {
       const saved = window.localStorage.getItem(storageKey)
-      if (saved === 'dark' || saved === 'light') {
-        initial = saved
-      } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      if (saved === 'dark') {
         initial = 'dark'
       }
     } catch {
-      if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
-        initial = 'dark'
-      }
+      /* Default to light mode when storage is unavailable. */
     }
     setThemeState(initial)
     applyTheme(initial)
