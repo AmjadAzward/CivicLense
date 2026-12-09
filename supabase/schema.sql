@@ -239,29 +239,45 @@ create policy "Users read own roles" on public.user_roles for select to authenti
   using(user_id=(select auth.uid()) or public.has_staff_role(array['admin']));
 
 drop policy if exists "Public read visible services" on public.services;
+drop policy if exists "Anon read visible services" on public.services;
+drop policy if exists "Authenticated read visible services" on public.services;
 drop policy if exists "Staff manage services" on public.services;
-create policy "Public read visible services" on public.services for select to anon,authenticated
+create policy "Anon read visible services" on public.services for select to anon
+  using(status in ('link_only','published'));
+create policy "Authenticated read visible services" on public.services for select to authenticated
   using(status in ('link_only','published') or public.has_staff_role(array['admin','editor']));
 create policy "Staff manage services" on public.services for all to authenticated
   using(public.has_staff_role(array['admin','editor'])) with check(public.has_staff_role(array['admin','editor']));
 
 drop policy if exists "Public read active sources" on public.service_sources;
+drop policy if exists "Anon read active sources" on public.service_sources;
+drop policy if exists "Authenticated read active sources" on public.service_sources;
 drop policy if exists "Staff manage sources" on public.service_sources;
-create policy "Public read active sources" on public.service_sources for select to anon,authenticated
+create policy "Anon read active sources" on public.service_sources for select to anon
+  using(is_active);
+create policy "Authenticated read active sources" on public.service_sources for select to authenticated
   using(is_active or public.has_staff_role(array['admin','editor']));
 create policy "Staff manage sources" on public.service_sources for all to authenticated
   using(public.has_staff_role(array['admin','editor'])) with check(public.has_staff_role(array['admin','editor']));
 
 drop policy if exists "Public read published knowledge" on public.knowledge_documents;
+drop policy if exists "Anon read published knowledge" on public.knowledge_documents;
+drop policy if exists "Authenticated read published knowledge" on public.knowledge_documents;
 drop policy if exists "Staff manage knowledge documents" on public.knowledge_documents;
-create policy "Public read published knowledge" on public.knowledge_documents for select to anon,authenticated
+create policy "Anon read published knowledge" on public.knowledge_documents for select to anon
+  using(status='published');
+create policy "Authenticated read published knowledge" on public.knowledge_documents for select to authenticated
   using(status='published' or public.has_staff_role(array['admin','editor']));
 create policy "Staff manage knowledge documents" on public.knowledge_documents for all to authenticated
   using(public.has_staff_role(array['admin','editor'])) with check(public.has_staff_role(array['admin','editor']));
 
 drop policy if exists "Public read published chunks" on public.document_chunks;
+drop policy if exists "Anon read published chunks" on public.document_chunks;
+drop policy if exists "Authenticated read published chunks" on public.document_chunks;
 drop policy if exists "Staff manage chunks" on public.document_chunks;
-create policy "Public read published chunks" on public.document_chunks for select to anon,authenticated
+create policy "Anon read published chunks" on public.document_chunks for select to anon
+  using(exists(select 1 from public.knowledge_documents d where d.id=document_id and d.status='published'));
+create policy "Authenticated read published chunks" on public.document_chunks for select to authenticated
   using(exists(select 1 from public.knowledge_documents d where d.id=document_id
     and (d.status='published' or public.has_staff_role(array['admin','editor']))));
 create policy "Staff manage chunks" on public.document_chunks for all to authenticated

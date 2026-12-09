@@ -392,7 +392,7 @@ async function generateWithRetry(
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
       return await ai.models.generateContent({
-        model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+        model: process.env.GEMINI_MODEL || 'gemini-3.5-flash',
         contents: prompt,
         config: {
           temperature: 0.2,

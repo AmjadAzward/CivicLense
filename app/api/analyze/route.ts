@@ -18,7 +18,7 @@ export async function POST(req:NextRequest){
   const bytes=Buffer.from(await file.arrayBuffer());
   const ai=new GoogleGenAI({apiKey:process.env.GEMINI_API_KEY});
   const result=await ai.models.generateContent({
-   model:process.env.GEMINI_MODEL||"gemini-2.5-flash",
+   model:process.env.GEMINI_MODEL||"gemini-3.5-flash",
    contents:[{role:"user",parts:[
     {inlineData:{mimeType:file.type,data:bytes.toString("base64")}},
     {text:`Review this uploaded file as a cautious form-preparation assistant.
@@ -37,7 +37,7 @@ Do not infer personal facts. Do not claim the application is accepted/rejected. 
    await supabase.from("usage_events").insert({event_name:"document_analysis",language:null});
    const {data:document}=await supabase.from("uploaded_documents").insert({user_id:user.id,original_filename:file.name.slice(0,255),mime_type:file.type,size_bytes:file.size,status:"completed"}).select("id").single();
    if(document){
-    const {error}=await supabase.from("document_analyses").insert({uploaded_document_id:document.id,user_id:user.id,result:{analysis},model:process.env.GEMINI_MODEL||"gemini-2.5-flash"});
+    const {error}=await supabase.from("document_analyses").insert({uploaded_document_id:document.id,user_id:user.id,result:{analysis},model:process.env.GEMINI_MODEL||"gemini-3.5-flash"});
     if(!error)saved=true;else await supabase.from("uploaded_documents").delete().eq("id",document.id);
    }
   }
