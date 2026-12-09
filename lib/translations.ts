@@ -331,6 +331,10 @@ const translations: Record<Exclude<CivicLanguage, 'English'>, Record<string, str
     'General passport instructions reviewed. The Department page shows no publication or revision date.': 'විදේශ ගමන් බලපත්‍ර පිළිබඳ සාමාන්‍ය උපදෙස් සමාලෝචනය කරන ලදී. දෙපාර්තමේන්තු පිටුවේ ප්‍රකාශන හෝ සංශෝධන දිනයක් නොමැත.',
     'A recorded CivicLens check is not a government publication date or a guarantee that requirements remain current. The service cards and links do not mean every service has been researched or implemented. Recheck the Department’s live passport instructions before relying on this prototype guide.': 'CivicLens පරීක්ෂණ දිනයක් රජයේ ප්‍රකාශන දිනයක් හෝ අවශ්‍යතා තවමත් වත්මන් බවට සහතිකයක් නොවේ. සේවා කාඩ්පත් සහ සබැඳි සෑම සේවාවක්ම පර්යේෂණ කර හෝ ක්‍රියාත්මක කර ඇති බව අදහස් නොකරයි. මෙම මූලාකෘති මාර්ගෝපදේශය භාවිතා කිරීමට පෙර දෙපාර්තමේන්තුවේ සජීවී උපදෙස් නැවත පරීක්ෂා කරන්න.',
     'Open official website ↗': 'නිල වෙබ් අඩවිය විවෘත කරන්න ↗',
+    'Switch to dark mode': 'අඳුරු ප්‍රකාරයට මාරු වන්න',
+    'Switch to light mode': 'ආලෝක ප්‍රකාරයට මාරු වන්න',
+    'Dark': 'අඳුරු',
+    'Light': 'ආලෝක',
     'Use a fabricated sample form. Do not upload a real passport, National Identity Card, birth certificate, or other sensitive personal document. The file is sent to the configured AI service for analysis and is processed in memory by CivicLens. For signed-in users, the analysis result and filename are saved to private account history; the file itself is not saved. The result is not official validation.': 'කල්පිත ආදර්ශ පෝරමයක් පමණක් භාවිතා කරන්න. සැබෑ විදේශ ගමන් බලපත්‍රයක්, ජාතික හැඳුනුම්පතක්, උප්පැන්න සහතිකයක් හෝ වෙනත් සංවේදී පුද්ගලික ලේඛනයක් උඩුගත නොකරන්න. ගොනුව විශ්ලේෂණය සඳහා තෝරා ඇති AI සේවාවට යවනු ලබන අතර CivicLens තුළ මතකයේ පමණක් සැකසේ. පුරනය වූ පරිශීලකයන් සඳහා විශ්ලේෂණ ප්‍රතිඵලය සහ ගොනු නාමය පුද්ගලික ගිණුම් ඉතිහාසයේ සුරැකේ; ගොනුව සුරැකෙන්නේ නැත. මෙම ප්‍රතිඵලය නිල සත්‍යාපනයක් නොවේ.',
   },
   Tamil: {
@@ -662,6 +666,10 @@ const translations: Record<Exclude<CivicLanguage, 'English'>, Record<string, str
     'General passport instructions reviewed. The Department page shows no publication or revision date.': 'பொது கடவுச்சீட்டு வழிமுறைகள் மதிப்பாய்வு செய்யப்பட்டன. திணைக்களப் பக்கத்தில் வெளியீட்டு அல்லது திருத்தத் தேதி இல்லை.',
     'A recorded CivicLens check is not a government publication date or a guarantee that requirements remain current. The service cards and links do not mean every service has been researched or implemented. Recheck the Department’s live passport instructions before relying on this prototype guide.': 'CivicLens சரிபார்த்த தேதி அரசாங்க வெளியீட்டுத் தேதியோ தேவைகள் தற்போதும் நடைமுறையில் உள்ளன என்ற உத்தரவாதமோ அல்ல. சேவை அட்டைகளும் இணைப்புகளும் ஒவ்வொரு சேவையும் ஆய்வு செய்யப்பட்டு செயல்படுத்தப்பட்டதாகக் குறிக்காது. இந்த முன்மாதிரி வழிகாட்டலை நம்புவதற்கு முன் திணைக்களத்தின் தற்போதைய கடவுச்சீட்டு வழிமுறைகளை மீண்டும் சரிபார்க்கவும்.',
     'Open official website ↗': 'அதிகாரப்பூர்வ இணையதளத்தைத் திறக்கவும் ↗',
+    'Switch to dark mode': 'இருள் பயன்முறைக்கு மாறவும்',
+    'Switch to light mode': 'ஒளி பயன்முறைக்கு மாறவும்',
+    'Dark': 'இருள்',
+    'Light': 'ஒளி',
     'Use a fabricated sample form. Do not upload a real passport, National Identity Card, birth certificate, or other sensitive personal document. The file is sent to the configured AI service for analysis and is processed in memory by CivicLens. For signed-in users, the analysis result and filename are saved to private account history; the file itself is not saved. The result is not official validation.': 'கற்பனையான மாதிரி படிவத்தை மட்டும் பயன்படுத்தவும். உண்மையான கடவுச்சீட்டு, தேசிய அடையாள அட்டை, பிறப்புச் சான்றிதழ் அல்லது பிற உணர்வுபூர்வமான தனிப்பட்ட ஆவணத்தைப் பதிவேற்ற வேண்டாம். கோப்பு பகுப்பாய்வுக்காக அமைக்கப்பட்ட AI சேவைக்கு அனுப்பப்பட்டு CivicLens நினைவகத்தில் செயலாக்கப்படும். உள்நுழைந்த பயனர்களுக்கு பகுப்பாய்வு முடிவும் கோப்புப் பெயரும் தனிப்பட்ட கணக்கு வரலாற்றில் சேமிக்கப்படும்; கோப்பு சேமிக்கப்படாது. இது அதிகாரப்பூர்வ சரிபார்ப்பு அல்ல.',
   },
 }
