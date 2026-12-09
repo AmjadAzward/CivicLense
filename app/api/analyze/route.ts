@@ -11,7 +11,7 @@ export async function POST(req:NextRequest){
   if(!user)return NextResponse.json({error:"Sign in as a citizen to use document review."},{status:401});
   const form=await req.formData();const file=form.get("file");
   if(!(file instanceof File))return NextResponse.json({error:"Choose a PDF or image first."},{status:400});
-  if(file.size>8*1024*1024)return NextResponse.json({error:"Please choose a file smaller than 8 MB."},{status:400});
+  if(file.size>4*1024*1024)return NextResponse.json({error:"Please choose a file smaller than 4 MB."},{status:400});
   const allowed=["application/pdf","image/png","image/jpeg","image/webp"];
   if(!allowed.includes(file.type))return NextResponse.json({error:"Supported formats: PDF, PNG, JPG and WEBP."},{status:400});
   if(!process.env.GEMINI_API_KEY)return NextResponse.json({error:"Add GEMINI_API_KEY to .env.local to enable document analysis."},{status:503});

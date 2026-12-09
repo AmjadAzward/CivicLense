@@ -8,7 +8,7 @@ import { SiteHeader } from '@/components/layout/site-header'
 import { CitizenGate } from '@/components/auth/citizen-gate'
 import { LocalizedText } from '@/components/ui/localized-text'
 
-const maxFileSize = 8 * 1024 * 1024
+const maxFileSize = 4 * 1024 * 1024
 const supportedTypes = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp']
 
 export default function DocumentChecker() {
@@ -36,7 +36,7 @@ function DocumentCheckerContent() {
     }
     if (selected.size > maxFileSize) {
       setFile(null)
-      setError('This file is larger than 8 MB. Choose a smaller file and try again.')
+      setError('This file is larger than 4 MB. Choose a smaller file and try again.')
       return
     }
     setFile(selected)
@@ -52,7 +52,7 @@ function DocumentCheckerContent() {
     body.append('file', file)
     try {
       const response = await fetch('/api/analyze', { method: 'POST', body })
-      const data = await response.json()
+      const data = await response.json().catch(() => ({}))
       if (!response.ok) setError(data.error || 'We could not analyze this file. Please try again.')
       else { setResult(data.analysis || 'No readable content was identified.'); setSaved(Boolean(data.saved)) }
     } catch {
@@ -75,7 +75,7 @@ function DocumentCheckerContent() {
         <section className="panel document-checker-panel" aria-labelledby="upload-title">
           <form onSubmit={analyze}>
             <h2 id="upload-title"><LocalizedText text="Choose a document" /></h2>
-            <p className="muted"><LocalizedText text="PDF, PNG, JPG, or WEBP · up to 8 MB" /></p>
+            <p className="muted"><LocalizedText text="PDF, PNG, JPG, or WEBP · up to 4 MB" /></p>
             <label className="upload" htmlFor="document-file"><LocalizedText text="Select a file from your device" />
               <input id="document-file" style={{ display: 'block', marginTop: 12 }} type="file" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp" onChange={(event) => selectFile(event.target.files?.[0])} />
             </label>
