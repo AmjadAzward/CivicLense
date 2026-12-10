@@ -30,6 +30,23 @@
 > [!IMPORTANT]
 > **Prototype notice:** CivicLens is not an official government service. It does not submit applications, verify identity, authenticate documents, or guarantee that an application is complete. Always confirm current fees, forms, and office rules directly with the responsible department.
 
+---
+
+## Project Report & Demonstration
+
+Explore the complete project documentation and watch the demonstration of CivicLens.
+
+### 📄 Project Report
+Access the full project report, including the project background, objectives, system design, implementation, and evaluation.
+
+[**View CivicLens Project Report (PDF)**](https://drive.google.com/file/d/1YbWbcftm5i1zKm5LnSpPEBIx_d0TIcXm/view?usp=drive_link)
+
+### 🎥 Project Demonstration Video
+Watch the project demonstration to explore the system features, user interfaces, and key functionalities.
+
+[**Watch CivicLens Project Demonstration**](https://drive.google.com/file/d/19C2ViRwBI7B863FZfO9ByBVDnzKhiOAM/view?usp=drive_link)
+
+---
 ### Access Tiers
 
 | Tier | Who it is for | Capabilities |
