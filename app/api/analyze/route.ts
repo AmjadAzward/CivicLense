@@ -11,14 +11,14 @@ export async function POST(req:NextRequest){
   if(!user)return NextResponse.json({error:"Sign in as a citizen to use document review."},{status:401});
   const form=await req.formData();const file=form.get("file");
   if(!(file instanceof File))return NextResponse.json({error:"Choose a PDF or image first."},{status:400});
-  if(file.size>8*1024*1024)return NextResponse.json({error:"Please choose a file smaller than 8 MB."},{status:400});
+  if(file.size>4*1024*1024)return NextResponse.json({error:"Please choose a file smaller than 4 MB."},{status:400});
   const allowed=["application/pdf","image/png","image/jpeg","image/webp"];
   if(!allowed.includes(file.type))return NextResponse.json({error:"Supported formats: PDF, PNG, JPG and WEBP."},{status:400});
   if(!process.env.GEMINI_API_KEY)return NextResponse.json({error:"Add GEMINI_API_KEY to .env.local to enable document analysis."},{status:503});
   const bytes=Buffer.from(await file.arrayBuffer());
   const ai=new GoogleGenAI({apiKey:process.env.GEMINI_API_KEY});
   const result=await ai.models.generateContent({
-   model:process.env.GEMINI_MODEL||"gemini-2.5-flash",
+   model:process.env.GEMINI_MODEL||"gemini-3.5-flash",
    contents:[{role:"user",parts:[
     {inlineData:{mimeType:file.type,data:bytes.toString("base64")}},
     {text:`Review this uploaded file as a cautious form-preparation assistant.
@@ -37,7 +37,7 @@ Do not infer personal facts. Do not claim the application is accepted/rejected. 
    await supabase.from("usage_events").insert({event_name:"document_analysis",language:null});
    const {data:document}=await supabase.from("uploaded_documents").insert({user_id:user.id,original_filename:file.name.slice(0,255),mime_type:file.type,size_bytes:file.size,status:"completed"}).select("id").single();
    if(document){
-    const {error}=await supabase.from("document_analyses").insert({uploaded_document_id:document.id,user_id:user.id,result:{analysis},model:process.env.GEMINI_MODEL||"gemini-2.5-flash"});
+    const {error}=await supabase.from("document_analyses").insert({uploaded_document_id:document.id,user_id:user.id,result:{analysis},model:process.env.GEMINI_MODEL||"gemini-3.5-flash"});
     if(!error)saved=true;else await supabase.from("uploaded_documents").delete().eq("id",document.id);
    }
   }

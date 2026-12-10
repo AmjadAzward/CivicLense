@@ -7,6 +7,7 @@ import { Check, ChevronDown, Globe2, Languages, Menu, UserRound, X } from 'lucid
 import { CivicLensLogo } from '@/components/branding/civic-lens-logo'
 import { useCivicLanguage, type CivicLanguage } from '@/components/providers/civic-language-provider'
 import { LocalizedText } from '@/components/ui/localized-text'
+import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { translate } from '@/lib/translations'
 import { createClient } from '@/lib/supabase/client'
 
@@ -79,6 +80,7 @@ export function SiteHeader() {
             </button>
             {languageOpen && <div className="language-menu" id="language-options" aria-label={translate('Choose assistant response language', language)}>{languages.map((item) => <button key={item.value} type="button" aria-pressed={language === item.value} onClick={() => { setLanguage(item.value); setLanguageOpen(false) }}><Languages size={15} />{item.label}{language === item.value && <Check size={14} />}</button>)}</div>}
           </div>
+          <ThemeToggle className="theme-toggle-button" showLabel />
         </div>
       </nav>
     </header>

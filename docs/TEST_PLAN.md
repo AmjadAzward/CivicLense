@@ -51,7 +51,7 @@ These are live-project checks and remain incomplete until run against the config
 
 - With Supabase configuration missing, confirm sign-in explains the missing setup rather than failing silently.
 - With Gemini missing, confirm public browsing and account features still work while AI actions explain the missing key.
-- Check validation for invalid URLs, required fields, unsupported files, and files over 8 MB.
+- Check validation for invalid URLs, required fields, unsupported files, and files over 4 MB.
 - Check all public and staff pages at a narrow phone width, keyboard-only, and with visible focus indicators.
 
 ## AI quality cases

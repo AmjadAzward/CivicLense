@@ -15,11 +15,27 @@ export default function ResetPasswordPage() {
 
   useEffect(() => {
     let active = true
+    const supabase = createClient()
+    if (!supabase) {
+      setMessage('Supabase is not configured for this app.')
+      return
+    }
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active) return
+      if (session && (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN')) {
+        setReady(true)
+        setMessage('')
+      }
+    })
+
     async function checkSession() {
-      const supabase = createClient()
-      if (!supabase) {
-        setMessage('Supabase is not configured for this app.')
-        return
+      if (!supabase) return
+      const params = new URLSearchParams(window.location.search)
+      const code = params.get('code')
+      const existing = await supabase.auth.getSession()
+      if (!existing.data.session && code) {
+        await supabase.auth.exchangeCodeForSession(code).catch(() => null)
       }
       const { data, error } = await supabase.auth.getSession()
       if (!active) return
@@ -31,7 +47,10 @@ export default function ResetPasswordPage() {
       }
     }
     void checkSession()
-    return () => { active = false }
+    return () => {
+      active = false
+      subscription.unsubscribe()
+    }
   }, [])
 
   async function updatePassword(event: FormEvent<HTMLFormElement>) {
@@ -64,4 +83,3 @@ export default function ResetPasswordPage() {
     </main>
   )
 }
-

@@ -425,21 +425,6 @@ export function CivicLensAssistant() {
                                               type="button"
                                               className="assistant-language-button"
                                               onClick={() => chooseLanguage(option.value)}
-                                              style={{
-                                                minHeight: 37,
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'space-between',
-                                                padding: '0 11px',
-                                                border: '1px solid #9cad94',
-                                                borderRadius: 6,
-                                                background: '#f6f4ec',
-                                                color: '#29473a',
-                                                fontSize: 12,
-                                                fontWeight: 650,
-                                                textAlign: 'left',
-                                                cursor: 'pointer',
-                                              }}
                                             >
                                               {option.label}
                                               <ArrowRight size={14} />
