@@ -15,7 +15,7 @@
 <img alt="Languages" src="https://img.shields.io/badge/Languages-English_%7C_Sinhala_%7C_Tamil-6B63C8?style=for-the-badge">
 <img alt="Status" src="https://img.shields.io/badge/Status-Prototype-D97706?style=for-the-badge">
 
-**A trilingual public-service guidance prototype for guests, citizens, and authorized staff.**
+A trilingual public-service guidance prototype for guests, citizens, and authorized staff.
 
 [Overview](#overview) | [Architecture](#architecture) | [Service Guides](#covered-service-guides) | [Routes and APIs](#application-routes-and-apis) | [Database and Security](#database-and-security) | [Run Locally](#run-locally) | [Deploy on Vercel](#deploy-on-vercel) | [Safety and Privacy](#safety-and-privacy)
 
@@ -25,10 +25,10 @@
 
 ## Overview
 
-**CivicLens** helps people navigate Sri Lankan public services without wading through scattered instructions. Guests can read scoped preparation guides and official department links immediately with no sign-in required; signed-in citizens can sync checklists, save services, chat with a guided trilingual assistant, and run preliminary form reviews on sample documents; and authorized staff can curate services, source verification dates, and searchable knowledge chunks.
+CivicLens helps people navigate Sri Lankan public services without wading through scattered instructions. Guests can read scoped preparation guides and official department links immediately with no sign-in required; signed-in citizens can sync checklists, save services, chat with a guided trilingual assistant, and run preliminary form reviews on sample documents; and authorized staff can curate services, source verification dates, and searchable knowledge chunks.
 
 > [!IMPORTANT]
-> **Prototype notice:** CivicLens is not an official government service. It does not submit applications, verify identity, authenticate documents, or guarantee that an application is complete. Always confirm current fees, forms, and office rules directly with the responsible department.
+> Prototype notice: CivicLens is not an official government service. It does not submit applications, verify identity, authenticate documents, or guarantee that an application is complete. Always confirm current fees, forms, and office rules directly with the responsible department.
 
 ---
 
@@ -39,27 +39,27 @@ Explore the complete project documentation and watch the demonstration of CivicL
 ### 📄 Project Report
 Access the full project report, including the project background, objectives, system design, implementation, and evaluation.
 
-[**View CivicLens Project Report (PDF)**](https://drive.google.com/file/d/1YbWbcftm5i1zKm5LnSpPEBIx_d0TIcXm/view?usp=drive_link)
+[View CivicLens Project Report (PDF)](https://drive.google.com/file/d/1YbWbcftm5i1zKm5LnSpPEBIx_d0TIcXm/view?usp=drive_link)
 
 ### 🎥 Project Demonstration Video
 Watch the project demonstration to explore the system features, user interfaces, and key functionalities.
 
-[**Watch CivicLens Project Demonstration**](https://drive.google.com/file/d/19C2ViRwBI7B863FZfO9ByBVDnzKhiOAM/view?usp=drive_link)
+[Watch CivicLens Project Demonstration](https://drive.google.com/file/d/19C2ViRwBI7B863FZfO9ByBVDnzKhiOAM/view?usp=drive_link)
 
 ---
 ### Access Tiers
 
 | Tier | Who it is for | Capabilities |
 |---|---|---|
-| **Guest** | Any visitor | Welcome portal, About page, public service catalogue, all 4 scoped service guides, local passport checklist, and verified official source register. |
-| **Citizen** | Authenticated users | Saved services, cloud-synced passport checklist and dashboard, guided trilingual assistant (`English`, `Sinhala`, `Tamil`) with session history, and private document-review history. |
-| **Staff (`editor` / `admin`)** | Role-assigned team | Role-protected `/admin` console to manage services, track official source checks, publish chunked and embedded knowledge documents, and view coarse `admin`-only usage analytics. |
+| Guest | Any visitor | Welcome portal, About page, public service catalogue, all 4 scoped service guides, local passport checklist, and verified official source register. |
+| Citizen | Authenticated users | Saved services, cloud-synced passport checklist and dashboard, guided trilingual assistant (`English`, `Sinhala`, `Tamil`) with session history, and private document-review history. |
+| Staff (`editor` / `admin`) | Role-assigned team | Role-protected `/admin` console to manage services, track official source checks, publish chunked and embedded knowledge documents, and view coarse `admin`-only usage analytics. |
 
 ---
 
 ## Architecture
 
-CivicLens is built on **Next.js 16 (App Router)** with server-rendered pages, route handlers in Node.js runtime, **Supabase** (Auth, PostgreSQL, Row-Level Security, `pgvector` HNSW semantic search, and private Storage buckets), and **Google Gemini** (`gemini-3.5-flash` for generation and `gemini-embedding-001` for 768-dimension embeddings).
+CivicLens is built on Next.js 16 (App Router) with server-rendered pages, route handlers in Node.js runtime, Supabase (Auth, PostgreSQL, Row-Level Security, `pgvector` HNSW semantic search, and private Storage buckets), and Google Gemini (`gemini-3.5-flash` for generation and `gemini-embedding-001` for 768-dimension embeddings).
 
 ```mermaid
 flowchart LR
@@ -125,20 +125,20 @@ All public guides are scoped strictly to researched procedures and explicitly ro
 
 | Service | Route | Authority | Scope & Exclusions | Desk Check |
 |---|---|---|---|---|
-| **Passport services** | `/services/passport` | Department of Immigration and Emigration | Ordinary passport new applications, renewals, replacements, and Form K-35A preparation. Diplomatic, official, and special cases refer to the Department. | `2026-12-03` |
-| **National Identity Card** | `/services/nic` | Department for Registration of Persons (DRP) | **First-time NIC only** (age 15+, Form D.R.P/1,7,8, ICAO photo, certifying-officer route). Excludes lost cards, amendments, late applications, and dual citizenship. | `2026-12-03` |
-| **Driving licence** | `/services/driving-licence` | Department of Motor Traffic (DMT) | **First-time light-vehicle licence** (written test age 17+, learner's permit, 3-month wait, practical age 18+, NTMI medical) and standard renewal. Excludes heavy vehicles, conversions, and duplicates. | `2026-12-07` |
-| **Birth certificate** | `/services/birth-certificate` | Registrar General's Department (RGD) | **Local certified copy requests** via eBMD and **new hospital/home birth registration** (CR01). Excludes late registrations (over 3 months), overseas births, and amendments. | `2026-12-07` |
+| Passport services | `/services/passport` | Department of Immigration and Emigration | Ordinary passport new applications, renewals, replacements, and Form K-35A preparation. Diplomatic, official, and special cases refer to the Department. | `2026-12-03` |
+| National Identity Card | `/services/nic` | Department for Registration of Persons (DRP) | First-time NIC only (age 15+, Form D.R.P/1,7,8, ICAO photo, certifying-officer route). Excludes lost cards, amendments, late applications, and dual citizenship. | `2026-12-03` |
+| Driving licence | `/services/driving-licence` | Department of Motor Traffic (DMT) | First-time light-vehicle licence (written test age 17+, learner's permit, 3-month wait, practical age 18+, NTMI medical) and standard renewal. Excludes heavy vehicles, conversions, and duplicates. | `2026-12-07` |
+| Birth certificate | `/services/birth-certificate` | Registrar General's Department (RGD) | Local certified copy requests via eBMD and new hospital/home birth registration (CR01). Excludes late registrations (over 3 months), overseas births, and amendments. | `2026-12-07` |
 
 > [!NOTE]
-> The recorded dates (`2026-12-03` and `2026-12-07`) reflect **CivicLens source desk reviews**, not government publication or revision dates. Official department pages reviewed did not display revision dates.
+> The recorded dates (`2026-12-03` and `2026-12-07`) reflect CivicLens source desk reviews, not government publication or revision dates. Official department pages reviewed did not display revision dates.
 
 ### Official Reference Links
 
-- **Department of Immigration and Emigration:** [Passport requirements](https://www.immigration.gov.lk/pages_e.php?id=8) | [Application forms](https://www.immigration.gov.lk/pages_e.php?id=24) | [General instructions](https://www.immigration.gov.lk/pages_e.php?id=7)
-- **Department for Registration of Persons:** [Obtaining a NIC](https://drp.gov.lk/en/normal.php) | [ICAO photographs](https://drp.gov.lk/en/icao.php)
-- **Department of Motor Traffic:** [New driving licence](https://dmt.gov.lk/index.php?id=48&lang=en&option=com_content&view=article) | [Renewal and extension](https://dmt.gov.lk/index.php?Itemid=180&id=49&lang=en&option=com_content&view=article)
-- **Registrar General's Department:** [Online certified copies (eBMD)](https://www.rgd.gov.lk/web/index.php/en/e-services/e-bmd/request-certified-copies-of-birth-marriage-and-death-certificates-online) | [Birth registration](https://www.rgd.gov.lk/web/index.php/en/component/content/article/birth-registration?Itemid=135&catid=10%3Abirth) | [Late or unregistered births](https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/birth/registration-of-unregistered-birth)
+- Department of Immigration and Emigration: [Passport requirements](https://www.immigration.gov.lk/pages_e.php?id=8) | [Application forms](https://www.immigration.gov.lk/pages_e.php?id=24) | [General instructions](https://www.immigration.gov.lk/pages_e.php?id=7)
+- Department for Registration of Persons: [Obtaining a NIC](https://drp.gov.lk/en/normal.php) | [ICAO photographs](https://drp.gov.lk/en/icao.php)
+- Department of Motor Traffic: [New driving licence](https://dmt.gov.lk/index.php?id=48&lang=en&option=com_content&view=article) | [Renewal and extension](https://dmt.gov.lk/index.php?Itemid=180&id=49&lang=en&option=com_content&view=article)
+- Registrar General's Department: [Online certified copies (eBMD)](https://www.rgd.gov.lk/web/index.php/en/e-services/e-bmd/request-certified-copies-of-birth-marriage-and-death-certificates-online) | [Birth registration](https://www.rgd.gov.lk/web/index.php/en/component/content/article/birth-registration?Itemid=135&catid=10%3Abirth) | [Late or unregistered births](https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/birth/registration-of-unregistered-birth)
 
 ---
 
@@ -183,13 +183,13 @@ All SQL definitions live in [`supabase/schema.sql`](supabase/schema.sql) and [`s
 
 | Component | Objects | Purpose |
 |---|---|---|
-| **Identity & Roles** | `profiles`, `user_roles`, `has_staff_role()` | Separates user preferences (`preferred_language`) from `admin`/`editor` role grants. |
-| **Catalogue & Sources** | `services`, `service_sources` | Stores public services (`draft`, `link_only`, `published`, `archived`) and verified source URLs. |
-| **RAG Knowledge Base** | `knowledge_documents`, `document_chunks`, `match_document_chunks()` | Stores reviewed text and 768-dim `vector` embeddings with HNSW cosine index. |
-| **Citizen Activity** | `saved_services`, `checklists`, `checklist_items`, `chat_sessions`, `chat_messages` | Private per-user persistence enforced by `auth.uid()` RLS policies. |
-| **Document Review** | `uploaded_documents`, `document_analyses` | Private metadata and analysis JSON results; raw uploaded bytes are not saved by the API. |
-| **Analytics** | `usage_events` | Coarse anonymized event counters (`service_viewed`, `assistant_question`, `document_analysis`, etc.); readable by `admin` only. |
-| **Private Storage** | `civic-uploads`, `civic-guidelines` | Non-public buckets (`10 MB` user cap / `20 MB` staff cap, strict MIME allowlist). |
+| Identity & Roles | `profiles`, `user_roles`, `has_staff_role()` | Separates user preferences (`preferred_language`) from `admin`/`editor` role grants. |
+| Catalogue & Sources | `services`, `service_sources` | Stores public services (`draft`, `link_only`, `published`, `archived`) and verified source URLs. |
+| RAG Knowledge Base | `knowledge_documents`, `document_chunks`, `match_document_chunks()` | Stores reviewed text and 768-dim `vector` embeddings with HNSW cosine index. |
+| Citizen Activity | `saved_services`, `checklists`, `checklist_items`, `chat_sessions`, `chat_messages` | Private per-user persistence enforced by `auth.uid()` RLS policies. |
+| Document Review | `uploaded_documents`, `document_analyses` | Private metadata and analysis JSON results; raw uploaded bytes are not saved by the API. |
+| Analytics | `usage_events` | Coarse anonymized event counters (`service_viewed`, `assistant_question`, `document_analysis`, etc.); readable by `admin` only. |
+| Private Storage | `civic-uploads`, `civic-guidelines` | Non-public buckets (`10 MB` user cap / `20 MB` staff cap, strict MIME allowlist). |
 
 ---
 
@@ -211,10 +211,10 @@ All SQL definitions live in [`supabase/schema.sql`](supabase/schema.sql) and [`s
 
 ### Prerequisites
 
-- **Node.js** `20.9` or later
-- **Corepack** and **pnpm** `12.3.4` (`corepack enable`)
-- A **Supabase** project (for accounts, checklists, and knowledge search; guest browsing works without it)
-- A **Google Gemini API key** (for assistant replies, document review, and embeddings)
+- Node.js `20.9` or later
+- Corepack and pnpm `12.3.4` (`corepack enable`)
+- A Supabase project (for accounts, checklists, and knowledge search; guest browsing works without it)
+- A Google Gemini API key (for assistant replies, document review, and embeddings)
 
 ### 1. Install Dependencies
 
@@ -238,13 +238,13 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_your_key
 ```
 
 > [!WARNING]
-> Never commit `.env.local`, and never expose `GEMINI_API_KEY` or a Supabase `service_role` / secret key in `NEXT_PUBLIC_*` variables or client components.
+> Never commit `.env.local`, and never expose `GEMINI_API_KEY` or a Supabase `service_role` / secret key in `NEXT_PUBLIC_` variables or client components.
 
 ### 3. Set Up Supabase
 
-1. Run [`supabase/schema.sql`](supabase/schema.sql) in the **Supabase SQL Editor** (creates tables, RLS policies, private buckets, and seeds services/sources).
-2. Run [`supabase/rag.sql`](supabase/rag.sql) in the **SQL Editor** to create the `match_document_chunks` semantic search RPC.
-3. Under **Authentication -> URL Configuration -> Redirect URLs**, add `http://localhost:3000/**` (and your production URL).
+1. Run [`supabase/schema.sql`](supabase/schema.sql) in the Supabase SQL Editor (creates tables, RLS policies, private buckets, and seeds services/sources).
+2. Run [`supabase/rag.sql`](supabase/rag.sql) in the SQL Editor to create the `match_document_chunks` semantic search RPC.
+3. Under Authentication -> URL Configuration -> Redirect URLs, add `http://localhost:3000/` (and your production URL).
 4. Grant staff roles (`admin` or `editor`) only to trusted accounts using the SQL snippet in [`docs/SUPABASE_HANDOFF.md`](docs/SUPABASE_HANDOFF.md).
 
 ### 4. Start the Development Server
@@ -268,19 +268,19 @@ Open `http://localhost:3000`.
 
 ## Deploy on Vercel
 
-1. Import the repository into **Vercel** (framework preset: **Next.js**).
-2. In **Project Settings -> Environment Variables**, add all 5 variables (`GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_EMBEDDING_MODEL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`) for **Production** and **Preview**.
-3. Add `https://<your-vercel-domain>/**` to **Supabase Authentication -> Redirect URLs**.
-4. Redeploy without build cache so `NEXT_PUBLIC_*` values are compiled into the client bundle.
+1. Import the repository into Vercel (framework preset: Next.js).
+2. In Project Settings -> Environment Variables, add all 5 variables (`GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_EMBEDDING_MODEL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`) for Production and Preview.
+3. Add `https://<your-vercel-domain>/` to Supabase Authentication -> Redirect URLs.
+4. Redeploy without build cache so `NEXT_PUBLIC_` values are compiled into the client bundle.
 
 ---
 
 ## Safety and Privacy
 
-- **Sample files only:** Do not upload real passports, NICs, birth certificates, or personal records during prototype testing.
-- **Transient file handling:** `/api/analyze` caps uploads at **4 MB**, sends file bytes directly to Gemini for analysis, and does not persist raw files in storage; only filename, MIME metadata, and the analysis text are stored for signed-in citizens.
-- **No fabricated legal rules:** The assistant is instructed not to invent fees, deadlines, office hours, appointments, or eligibility criteria.
-- **Pre-release requirements:** Before any public launch, complete consent, retention cleanup, rate limiting, abuse protection, malware scanning, audit logging, and security verification as outlined in [`docs/SUPABASE_HANDOFF.md`](docs/SUPABASE_HANDOFF.md) and [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md).
+- Sample files only: Do not upload real passports, NICs, birth certificates, or personal records during prototype testing.
+- Transient file handling: `/api/analyze` caps uploads at 4 MB, sends file bytes directly to Gemini for analysis, and does not persist raw files in storage; only filename, MIME metadata, and the analysis text are stored for signed-in citizens.
+- No fabricated legal rules: The assistant is instructed not to invent fees, deadlines, office hours, appointments, or eligibility criteria.
+- Pre-release requirements: Before any public launch, complete consent, retention cleanup, rate limiting, abuse protection, malware scanning, audit logging, and security verification as outlined in [`docs/SUPABASE_HANDOFF.md`](docs/SUPABASE_HANDOFF.md) and [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md).
 
 ---
 
@@ -319,6 +319,6 @@ CivicLense/
 
 <div align="center">
 
-**CivicLens Prototype — Built for clearer public-service preparation in Sri Lanka. Always verify current requirements with the responsible government department.**
+CivicLens Prototype — Built for clearer public-service preparation in Sri Lanka. Always verify current requirements with the responsible government department.
 
 </div>

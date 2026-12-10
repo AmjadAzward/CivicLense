@@ -4,12 +4,12 @@
 
 ## Apply it
 
-1. Create a Supabase project and open **SQL Editor**.
+1. Create a Supabase project and open SQL Editor.
 2. Run the full `supabase/schema.sql` file. The latest version publishes the driving-licence and birth-certificate guides and records the DMT/RGD source checks dated 2026-12-07, alongside existing passport and NIC sources. This repository cannot access the hosted project, so verify the source rows and statuses in the intended project after running it.
 3. Confirm the tables and private `civic-uploads` bucket exist.
 4. Run `supabase/rag.sql` in SQL Editor to add the published-document semantic search function.
 5. Put the project URL and anon/publishable key into `.env.local` as `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Never put the service-role/secret key in browser code. Add `GEMINI_API_KEY` to enable assistant and document review; optionally set `GEMINI_EMBEDDING_MODEL` (defaults to `gemini-embedding-001`). Restart the dev server after changing environment variables.
-6. Create the first administrator with Supabase Auth, copy that user's UUID from **Authentication → Users**, then run the admin bootstrap SQL at the bottom of `schema.sql` with that UUID. Admin pages are now available at `/admin` to users with the `admin` or `editor` role.
+6. Create the first administrator with Supabase Auth, copy that user's UUID from Authentication → Users, then run the admin bootstrap SQL at the bottom of `schema.sql` with that UUID. Admin pages are now available at `/admin` to users with the `admin` or `editor` role.
 
 The SQL file can be rerun for this project's schema. It does not grant anyone an admin role automatically. Only trusted staff should get `admin` or `editor` roles. Admin pages must still check the signed-in role; database RLS is the enforcement layer, not a substitute for hiding/guarding admin routes.
 
@@ -41,7 +41,7 @@ Public users can read visible services, active source links, and published knowl
 - Account profile rows are created on Supabase Auth signup. Role grants happen manually in SQL Editor; don't add a client-side role editor.
 - The staff console lives at `/admin`; the server layout checks the current user and `user_roles`, and database RLS remains the data authorization layer. Service/source CRUD uses the normal authenticated client. Knowledge text is submitted to a server route that checks the staff role, chunks the reviewed text, and creates 768-dimensional Gemini embeddings before publish. Do not put the service-role/secret key in the browser.
 - The current knowledge entry workflow accepts reviewed text pasted from a source page and stores the source URL with it. It does not upload/parse PDFs. Add `GEMINI_API_KEY` to server environment before publishing searchable knowledge. Editors can manage content; only admins can read usage events.
-- `service_sources` records are official links; they do not automatically become knowledge documents. The knowledge page lists rows from `knowledge_documents`, which only appear after staff paste and save reviewed source text. The source dropdown reads active `service_sources` rows from Supabase; hardcoded fallback links on the public `/sources` page do not populate that dropdown. If the dropdown is empty, rerun the latest schema or add active source rows through **Admin → Official sources**. Publishing a knowledge entry requires a check date and `GEMINI_API_KEY` so its chunks receive embeddings.
+- `service_sources` records are official links; they do not automatically become knowledge documents. The knowledge page lists rows from `knowledge_documents`, which only appear after staff paste and save reviewed source text. The source dropdown reads active `service_sources` rows from Supabase; hardcoded fallback links on the public `/sources` page do not populate that dropdown. If the dropdown is empty, rerun the latest schema or add active source rows through Admin → Official sources. Publishing a knowledge entry requires a check date and `GEMINI_API_KEY` so its chunks receive embeddings.
 
 ## Current scope limits
 
