@@ -60,6 +60,24 @@ const languageWelcome: Record<ChatLanguage, string> = {
   Tamil: 'வணக்கம்! நான் உங்கள் CivicLens உதவியாளர். இலங்கையின் அரச சேவைகள் பற்றிய தகவல்களைப் புரிந்துகொள்ள நான் உங்களுக்கு உதவுவேன். இப்போது உங்கள் கேள்வியைக் கேட்கலாம்.',
 }
 
+const answerLabels: Record<ChatLanguage, { importantNotes: string; officialLinks: string; relatedQuestions: string }> = {
+  English: {
+    importantNotes: 'Important Notes',
+    officialLinks: 'Official Links',
+    relatedQuestions: 'Related Questions',
+  },
+  Sinhala: {
+    importantNotes: 'වැදගත් සටහන්',
+    officialLinks: 'නිල සබැඳි',
+    relatedQuestions: 'අදාළ ප්‍රශ්න',
+  },
+  Tamil: {
+    importantNotes: 'முக்கிய குறிப்புகள்',
+    officialLinks: 'அதிகாரப்பூர்வ இணைப்புகள்',
+    relatedQuestions: 'தொடர்புடைய கேள்விகள்',
+  },
+}
+
 export function CivicLensAssistant() {
   const [draft, setDraft] = useState('')
   const { language } = useCivicLanguage()
@@ -320,112 +338,76 @@ export function CivicLensAssistant() {
                                     <BubbleContent className="assistant-bubble-content">
 
                                       {typeof message.text === 'string' ? (
-  <p>{message.text}</p>
-) : (
-  <div className="structured-answer">
+                                        <p>{message.text}</p>
+                                      ) : (
+                                        <div className="structured-answer">
+                                          <h3>{message.text.title}</h3>
+                                          <p className="answer-summary">{message.text.summary}</p>
 
-    <h3>{message.text.title}</h3>
+                                          {message.text.sections?.map((section, index) => (
+                                            <section key={index} className="answer-section">
+                                              <h4>{section.heading}</h4>
+                                              {section.content && <p>{section.content}</p>}
 
-    <p>{message.text.summary}</p>
+                                              {section.type === 'steps' && (
+                                                <ol>
+                                                  {section.items?.map((item, i) => <li key={i}>{item}</li>)}
+                                                </ol>
+                                              )}
 
-    {message.text.sections?.map((section, index) => (
-      <section key={index} className="answer-section">
+                                              {section.type === 'checklist' && (
+                                                <ul className="answer-checklist">
+                                                  {section.items?.map((item, i) => (
+                                                    <li key={i}>
+                                                      <label>
+                                                        <input type="checkbox" />
+                                                        <span>{item}</span>
+                                                      </label>
+                                                    </li>
+                                                  ))}
+                                                </ul>
+                                              )}
 
-        <h4>{section.heading}</h4>
+                                              {(section.type === 'bullets' || section.type === 'table' || section.type === 'links') && (
+                                                <ul>
+                                                  {section.items?.map((item, i) => <li key={i}>{item}</li>)}
+                                                </ul>
+                                              )}
+                                            </section>
+                                          ))}
 
-        {section.type === 'paragraph' && (
-          <p>{section.content}</p>
-        )}
+                                          {message.text.importantNotes?.length > 0 && (
+                                            <div className="answer-important-notes">
+                                              <h4>{answerLabels[selectedLanguage ?? 'English'].importantNotes}</h4>
+                                              <ul>
+                                                {message.text.importantNotes.map((note, i) => <li key={i}>{note}</li>)}
+                                              </ul>
+                                            </div>
+                                          )}
 
-        {section.type === 'steps' && (
-          <ol>
-            {section.items?.map((item, i) => (
-              <li key={i}>{item}</li>
-            ))}
-          </ol>
-        )}
+                                          {message.text.officialLinks?.length > 0 && (
+                                            <div className="answer-official-links">
+                                              <h4>{answerLabels[selectedLanguage ?? 'English'].officialLinks}</h4>
+                                              {message.text.officialLinks.map((link, i) => (
+                                                <a key={i} href={link.url} target="_blank" rel="noopener noreferrer">
+                                                  {link.title}
+                                                </a>
+                                              ))}
+                                            </div>
+                                          )}
 
-        {section.type === 'checklist' && (
-          <ul className="answer-checklist">
-            {section.items?.map((item, i) => (
-              <li key={i}>
-                <label>
-                  <input type="checkbox" />
-                  {item}
-                </label>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {(section.type === 'bullets' ||
-          section.type === 'table') && (
-          <ul>
-            {section.items?.map((item, i) => (
-              <li key={i}>{item}</li>
-            ))}
-          </ul>
-        )}
-
-        {section.type === 'contact' && (
-          <p>{section.content}</p>
-        )}
-
-        {section.type === 'links' && (
-          <ul>
-            {section.items?.map((item, i) => (
-              <li key={i}>{item}</li>
-            ))}
-          </ul>
-        )}
-
-      </section>
-    ))}
-
-    {message.text.importantNotes?.length > 0 && (
-      <div className="answer-important-notes">
-        <h4>Important Notes</h4>
-        <ul>
-          {message.text.importantNotes.map((note, i) => (
-            <li key={i}>{note}</li>
-          ))}
-        </ul>
-      </div>
-    )}
-
-    {message.text.officialLinks?.length > 0 && (
-      <div className="answer-official-links">
-        <h4>Official Links</h4>
-        {message.text.officialLinks.map((link, i) => (
-          <a
-            key={i}
-            href={link.url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {link.title}
-          </a>
-        ))}
-      </div>
-    )}
-
-    {message.text.followUpQuestions?.length > 0 && (
-      <div className="answer-follow-ups">
-        <h4>Related Questions</h4>
-        {message.text.followUpQuestions.map((question, i) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => sendMessage(question)}
-          >
-            {question}
-          </button>
-        ))}
-      </div>
-    )}
-
-  </div>
-)}
+                                          {message.text.followUpQuestions?.length > 0 && (
+                                            <div className="answer-follow-ups">
+                                              <h4>{answerLabels[selectedLanguage ?? 'English'].relatedQuestions}</h4>
+                                              {message.text.followUpQuestions.map((question, i) => (
+                                                <button key={i} type="button" onClick={() => sendMessage(question)}>
+                                                  {question}
+                                                </button>
+                                              ))}
+                                            </div>
+                                          )}
+                                        </div>
+                                      )}
 
                                       {message.id === 'language-prompt' && !selectedLanguage && (
                                         <div

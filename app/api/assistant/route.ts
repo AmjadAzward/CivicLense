@@ -30,6 +30,36 @@ type StructuredAnswer = {
   followUpQuestions: string[]
 }
 
+const structuredAnswerSchema = z.object({
+  title: z.string(),
+  summary: z.string(),
+  answerType: z.string().default('general'),
+  sections: z.array(
+    z.object({
+      heading: z.string(),
+      type: z.enum([
+        'paragraph',
+        'steps',
+        'checklist',
+        'bullets',
+        'table',
+        'contact',
+        'links',
+      ]),
+      content: z.string().optional(),
+      items: z.array(z.string()).default([]),
+    })
+  ),
+  importantNotes: z.array(z.string()).default([]),
+  officialLinks: z.array(
+    z.object({
+      title: z.string(),
+      url: z.string(),
+    })
+  ).default([]),
+  followUpQuestions: z.array(z.string()).default([]),
+})
+
 export async function POST(req: NextRequest) {
   try {
     const supabase = await createClient()
@@ -279,47 +309,15 @@ The answer should help the user understand what to do next.
       const rawAnswer = result.text?.trim()
 
       if (!rawAnswer) {
-        answer = {
-          title: 'Unable to prepare an answer',
-          summary: 'Please try asking your question again.',
-          answerType: 'general',
-          sections: [],
-          importantNotes: [],
-          officialLinks: [],
-          followUpQuestions: [],
-        }
+        answer = unavailableAnswer(language)
       } else {
-        try {
-          const parsedAnswer = JSON.parse(rawAnswer)
+        const parsedAnswer = parseStructuredAnswer(rawAnswer)
 
-          // Validate the main response structure.
-          if (
-            typeof parsedAnswer.title !== 'string' ||
-            typeof parsedAnswer.summary !== 'string' ||
-            !Array.isArray(parsedAnswer.sections) ||
-            !Array.isArray(parsedAnswer.importantNotes) ||
-            !Array.isArray(parsedAnswer.officialLinks) ||
-            !Array.isArray(parsedAnswer.followUpQuestions)
-          ) {
-            throw new Error('Invalid structured response')
-          }
-
-          answer = parsedAnswer as StructuredAnswer
-        } catch (error) {
-          console.error(
-            'Could not parse Gemini JSON response:',
-            error
-          )
-
-          answer = {
-            title: 'CivicLens Answer',
-            summary: rawAnswer,
-            answerType: 'general',
-            sections: [],
-            importantNotes: [],
-            officialLinks: [],
-            followUpQuestions: [],
-          }
+        if (parsedAnswer) {
+          answer = parsedAnswer
+        } else {
+          console.error('Could not parse Gemini structured response.')
+          answer = unavailableAnswer(language)
         }
       }
     }
@@ -371,6 +369,58 @@ The answer should help the user understand what to do next.
 }
 }
 
+function parseStructuredAnswer(raw: string): StructuredAnswer | null {
+  const cleaned = raw
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/, '')
+    .trim()
+
+  const candidates = [cleaned]
+  const start = cleaned.indexOf('{')
+
+  if (start >= 0 && start !== 0) {
+    candidates.push(cleaned.slice(start))
+  }
+
+  for (const candidate of candidates) {
+    try {
+      const parsed = structuredAnswerSchema.safeParse(JSON.parse(candidate))
+
+      if (parsed.success) return parsed.data
+    } catch {
+      // Try the next candidate; malformed model output is handled below.
+    }
+  }
+
+  return null
+}
+
+function unavailableAnswer(language: 'English' | 'Sinhala' | 'Tamil'): StructuredAnswer {
+  const messages = {
+    English: {
+      title: 'I could not prepare a clear answer',
+      summary: 'Please try asking your question again.',
+    },
+    Sinhala: {
+      title: 'පැහැදිලි පිළිතුරක් සකස් කළ නොහැකි විය',
+      summary: 'කරුණාකර ඔබගේ ප්‍රශ්නය නැවත අසන්න.',
+    },
+    Tamil: {
+      title: 'தெளிவான பதிலைத் தயாரிக்க முடியவில்லை',
+      summary: 'தயவுசெய்து உங்கள் கேள்வியை மீண்டும் கேளுங்கள்.',
+    },
+  }
+
+  return {
+    ...messages[language],
+    answerType: 'general',
+    sections: [],
+    importantNotes: [],
+    officialLinks: [],
+    followUpQuestions: [],
+  }
+}
+
 function sourceLinks() {
   return [
     {
@@ -397,7 +447,7 @@ async function generateWithRetry(
         config: {
           temperature: 0.2,
           responseMimeType: 'application/json',
-          maxOutputTokens: 1500,
+          maxOutputTokens: 2500,
         },
       })
     } catch (error) {
